@@ -301,7 +301,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
           <VillaTour />
 
           {/* ───────────── 04 — A ROMANTIC ESCAPE ───────────── */}
-          <section className="relative overflow-hidden bg-olive pb-28 pt-32 text-ivory sm:pb-40 sm:pt-44">
+          <section className="relative overflow-hidden bg-olive pb-24 pt-24 text-ivory sm:pb-40 sm:pt-44">
             <Curve fill={IVORY_DARK} />
             <div className="mx-auto max-w-[1400px] px-5 text-center sm:px-10">
               <div className="flex justify-center">
@@ -314,9 +314,9 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                 </em>
               </h2>
             </div>
-            <div data-clip className="relative -mt-6 h-[70vh] min-h-[420px] overflow-hidden sm:-mt-12 sm:h-[88vh]">
+            <div data-clip className="relative mt-10 h-[62vh] min-h-[400px] overflow-hidden sm:-mt-12 sm:h-[88vh]">
               <div data-parallax="16" className="absolute -inset-y-[10%] inset-x-0">
-                <Photo src="/images/villa/pool-float.webp" alt="Floating on the private pool beneath the coconut palms" sizes="100vw" className="object-cover object-[50%_78%]" />
+                <Photo src="/images/villa/pool-float.webp" alt="Floating on the private pool beneath the coconut palms" sizes="100vw" className="object-cover object-[50%_88%] sm:object-[50%_78%]" />
               </div>
             </div>
             <div className="mx-auto mt-20 grid max-w-[1200px] items-center gap-14 px-5 sm:px-10 lg:grid-cols-2">

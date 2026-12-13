@@ -215,12 +215,12 @@ export default function SiteHeader({
         href="/book"
         aria-hidden={!showFloat}
         tabIndex={showFloat ? 0 : -1}
-        className={`fixed bottom-4 left-1/2 z-30 -translate-x-1/2 lg:hidden flex items-center gap-3 rounded-full bg-champagne px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-espresso shadow-[0_18px_40px_-12px_rgba(32,29,25,0.55)] transition-all duration-500 ease-luxury ${
+        className={`fixed bottom-4 left-1/2 z-30 -translate-x-1/2 lg:hidden flex items-center gap-2 whitespace-nowrap rounded-full bg-champagne px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-espresso shadow-[0_18px_40px_-12px_rgba(32,29,25,0.55)] transition-all duration-500 ease-luxury ${
           showFloat && !mobileOpen ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-6'
         }`}
         style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
       >
-        {ctaLabel}
+        Reserve now
       </Link>
       )}
     </>
