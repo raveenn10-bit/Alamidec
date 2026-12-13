@@ -34,11 +34,10 @@ export default async function LinksPage() {
   return (
     <main className="relative flex min-h-[100svh] flex-col items-center overflow-hidden bg-[#F1E8DE] px-6 pb-12 pt-14 text-espresso">
       <div className="links-in flex w-full max-w-sm flex-col items-center">
-        <div className="arch relative h-40 w-32 shadow-lg">
-          <Photo src="/images/villa/pool-pavilion.webp" alt="ALAMI Villas pool pavilion" sizes="128px" priority />
-        </div>
-        <h1 className="mt-7 font-editorial text-5xl font-medium tracking-[0.22em] pl-[0.22em]">ALAMI</h1>
-        <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.42em] pl-[0.42em] text-espresso/70">Mihiripenna</p>
+        <h1 className="relative h-40 w-40 drop-shadow-[0_18px_30px_rgba(32,29,25,0.35)]">
+          <Photo src="/images/brand/alami-logo.webp" alt="ALAMI Villas" sizes="160px" priority className="object-contain" />
+        </h1>
+        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.42em] pl-[0.42em] text-espresso/70">Mihiripenna</p>
 
         <nav aria-label="ALAMI links" className="mt-10 flex w-full flex-col gap-4">
           {links.map((l, i) => {

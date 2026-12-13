@@ -204,13 +204,13 @@ export default function HomeClient({ settings, content, amenities, experiences, 
 
               <div className="relative lg:col-span-5">
                 <div data-arch className="arch relative mx-auto aspect-[4/5.4] w-[86%] sm:w-[70%] lg:w-full" data-zoom>
-                  <Photo src="/images/villa/living-arches.webp" alt="Living room with illuminated arched niches at ALAMI Villas" sizes="(min-width:1024px) 40vw, 80vw" />
+                  <Photo src="/images/villa/living-niches-lounge.webp" alt="Built-in lounge beneath illuminated arched niches at ALAMI Villas" sizes="(min-width:1024px) 40vw, 80vw" />
                 </div>
                 <div
                   data-parallax="-30"
                   className="pebble absolute -bottom-10 -left-2 aspect-square w-[42%] border-[6px] border-ivory shadow-xl sm:-left-10"
                 >
-                  <Photo src="/images/editorial/hospitality-detail.webp" alt="Folded towels and frangipani on a teak counter" sizes="240px" />
+                  <Photo src="/images/villa/pool-fruit-welcome.webp" alt="Tropical fruit basket overlooking the private pool" sizes="240px" />
                 </div>
                 <p className="absolute -right-1 top-10 hidden origin-top-right rotate-90 eyebrow text-espresso/40 lg:block">
                   Dahmruwan Mawatha · Mihiripenna
@@ -307,7 +307,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
             </div>
             <div data-clip className="relative -mt-6 h-[70vh] min-h-[420px] overflow-hidden sm:-mt-12 sm:h-[88vh]">
               <div data-parallax="16" className="absolute -inset-y-[10%] inset-x-0">
-                <Photo src="/images/editorial/couple-poolside.webp" alt="A couple relaxing at the edge of the private pool" sizes="100vw" />
+                <Photo src="/images/villa/pool-float.webp" alt="Floating on the private pool beneath the coconut palms" sizes="100vw" className="object-cover object-[50%_78%]" />
               </div>
             </div>
             <div className="mx-auto mt-20 grid max-w-[1200px] items-center gap-14 px-5 sm:px-10 lg:grid-cols-2">
@@ -316,7 +316,10 @@ export default function HomeClient({ settings, content, amenities, experiences, 
               </p>
               <div className="relative">
                 <div data-arch className="arch relative mx-auto aspect-[3/4] w-[78%] sm:w-[62%]">
-                  <Photo src="/images/editorial/candlelight-dinner.webp" alt="Candlelit dinner beside the pool" sizes="(min-width:1024px) 30vw, 70vw" />
+                  <Photo src="/images/villa/outdoor-rain-shower.webp" alt="Brass rain shower in the tropical garden" sizes="(min-width:1024px) 30vw, 70vw" className="object-cover object-[50%_30%]" />
+                </div>
+                <div data-parallax="-24" className="pebble absolute -top-8 left-0 hidden aspect-square w-[34%] border-[5px] border-olive shadow-xl sm:block">
+                  <Photo src="/images/editorial/candlelight-dinner.webp" alt="Candlelit dinner beside the pool" sizes="200px" />
                 </div>
                 <Link
                   href="/contact?type=Honeymoon"

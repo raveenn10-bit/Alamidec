@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import InstagramIcon from './InstagramIcon';
 import { MapPin, Clock } from 'lucide-react';
 import type { PropertySettings, WebsiteContent } from '@/lib/types';
@@ -14,9 +15,7 @@ export default function SiteFooter({ settings, content }: SiteFooterProps) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 pb-16 border-b border-ivory/10">
           <div className="lg:col-span-5 space-y-5">
-            <p className="text-[11px] uppercase tracking-[0.3em] text-champagne">
-              {settings.brand_name}
-            </p>
+            <Image src="/images/brand/alami-logo.webp" alt={settings.brand_name} width={96} height={96} className="h-24 w-24 rounded-full" />
             <h2 className="font-editorial text-3xl sm:text-4xl font-normal leading-snug text-ivory">
               {content.footer_tagline}
             </h2>
