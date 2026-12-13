@@ -120,7 +120,20 @@ export default function HomeClient({ settings, content, amenities, experiences, 
             <div data-hero-media className="absolute inset-0 will-change-transform"><div className="hero-kenburns absolute inset-0">
               {/* Mobile-specific portrait composition */}
               <div className="absolute inset-0 md:hidden">
-                <Photo src={content.hero_mobile_image} alt="ALAMI Villas pool pavilion at golden hour" priority sizes="100vw" />
+                <Photo src={content.hero_mobile_image} alt="ALAMI Villas pool and arched daybed" priority sizes="100vw" />
+                {content.hero_video_url && (
+                  <video
+                    className="absolute inset-0 h-full w-full object-cover"
+                    src={content.hero_video_url}
+                    poster="/images/villa/curtains-poster.webp"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-hidden="true"
+                  />
+                )}
               </div>
               {/* Desktop cinematic film with photographic poster */}
               <div className="absolute inset-0 hidden md:block">
@@ -332,7 +345,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                   <Photo src="/images/villa/outdoor-rain-shower.webp" alt="Brass rain shower in the tropical garden" sizes="(min-width:1024px) 30vw, 70vw" className="object-cover object-[50%_30%]" />
                 </div>
                 <div data-parallax="-24" className="pebble absolute -top-8 left-0 hidden aspect-square w-[34%] border-[5px] border-olive shadow-xl sm:block">
-                  <Photo src="/images/editorial/candlelight-dinner.webp" alt="Candlelit dinner beside the pool" sizes="200px" />
+                  <Photo src="/images/villa/pool-corner-bar.webp" alt="Pool terrace bar beside the stone wall" sizes="200px" />
                 </div>
                 <Link
                   href="/contact?type=Honeymoon"
@@ -483,10 +496,10 @@ export default function HomeClient({ settings, content, amenities, experiences, 
               </div>
               <div data-clip className="relative mt-16 aspect-[4/5] overflow-hidden rounded-t-[999px] sm:aspect-[21/9] sm:rounded-t-[50vw]">
                 <div data-parallax="14" className="absolute -inset-y-[10%] inset-x-0">
-                  <Photo src="/images/editorial/mihiripenna-coast.webp" alt="Palm-fringed beach along Sri Lanka’s southern coast" sizes="100vw" />
+                  <Photo src="/images/villa/entrance-signage.webp" alt="ALAMI Villas entrance and sign in Mihiripenna" sizes="100vw" className="object-cover object-[50%_40%]" />
                 </div>
               </div>
-              <p className="mt-4 text-right text-[11px] text-espresso/45">Southern coast of Sri Lanka — illustrative image</p>
+              <p className="mt-4 text-right text-[11px] text-espresso/45">The ALAMI Villas entrance, Dahmruwan Mawatha</p>
             </div>
           </section>
 

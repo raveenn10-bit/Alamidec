@@ -33,7 +33,8 @@ export const ROOMS: Room[] = [
     blurb: 'A private concrete pool enclosed by volcanic stone walls and tropical planting, with a teak sun deck and daybed.',
     photos: [
       { src: '/images/villa/pool-float.webp', alt: 'Floating on the private pool' },
-      { src: '/images/villa/pool-fruit-welcome.webp', alt: 'Fruit basket overlooking the pool' },
+      { src: '/images/villa/pool-arch-daybed.webp', alt: 'Arched daybed beside the pool' },
+      { src: '/images/villa/pool-float-shower.webp', alt: 'Pool with the garden shower behind' },
     ],
     view: { pos: [-15, 8.5, 6], target: [-7, 0, -3] },
   },
@@ -45,6 +46,7 @@ export const ROOMS: Room[] = [
     blurb: 'Covered terrace between pool and bedroom, with a bar counter, stools and lounge chairs.',
     photos: [
       { src: '/images/villa/pool-bar.webp', alt: 'Poolside lounge and bar' },
+      { src: '/images/villa/pool-corner-bar.webp', alt: 'Terrace bar beside the stone wall' },
       { src: '/images/villa/pool-pavilion.webp', alt: 'Pool pavilion seating' },
     ],
     view: { pos: [-9, 7, 5], target: [-3.2, 0, -3.2] },
@@ -72,8 +74,8 @@ export const ROOMS: Room[] = [
     name: 'Master Bathroom',
     rect: [860, 78, 1015, 495],
     floor: 'teak',
-    blurb: 'En-suite bathroom with shower, vanity and WC.',
-    photos: [],
+    blurb: 'En-suite bathroom with walk-in glass shower, microcement vanity and WC.',
+    photos: [{ src: '/images/villa/bathroom-shower-vanity.webp', alt: 'Bathroom with glass shower and stone-filled basin' }],
     view: { pos: [3.5, 8.5, 3], target: [3.9, 0, -3.5] },
   },
   {
@@ -91,7 +93,7 @@ export const ROOMS: Room[] = [
     rect: [1180, 78, 1505, 440],
     floor: 'teak',
     blurb: 'Second bathroom with shower, vanity and WC.',
-    photos: [],
+    photos: [{ src: '/images/villa/powder-room-vanity.webp', alt: 'Vanity with rattan pendants and stone wall' }],
     view: { pos: [9.5, 8.5, 3], target: [9.3, 0, -3.8] },
   },
   {
@@ -140,7 +142,7 @@ export const ROOMS: Room[] = [
     rect: [30, 495, 505, 980],
     floor: 'grass',
     blurb: 'Secure parking behind a remote-controlled roller door, with a separate side entrance.',
-    photos: [],
+    photos: [{ src: '/images/villa/entrance-signage.webp', alt: 'ALAMI Villas sign and arched gateway' }],
     view: { pos: [-14, 9, 14], target: [-7.5, 0, 3.5] },
   },
   {

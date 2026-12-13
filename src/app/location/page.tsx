@@ -23,7 +23,7 @@ export default async function LocationPage() {
       <main className="bg-ivory text-espresso">
         <section className="relative h-[54vh] min-h-[380px] flex items-end bg-espresso text-ivory overflow-hidden">
           <img
-            src="/images/editorial/mihiripenna-coast.webp"
+            src="/images/villa/entrance-signage.webp"
             alt="Mihiripenna Beach golden hour coastline in Galle, Sri Lanka"
             className="absolute inset-0 h-full w-full object-cover opacity-80"
           />
