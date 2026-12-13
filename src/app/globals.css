@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ivory: #F5EFE5;
+  --champagne: #B99A65;
+  --olive: #253B30;
+  --espresso: #201D19;
+  --sand: #D8C4AC;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ivory);
+  color: var(--espresso);
+}
+
+body {
+  background-color: var(--ivory);
+  color: var(--espresso);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--sand);
+  color: var(--espresso);
+}
+
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+/* Luxury image reveal mask */
+.editorial-mask {
+  overflow: hidden;
+}
+
+.editorial-mask img {
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-mask:hover img {
+  transform: scale(1.03);
+}
+
+/* ——— ALAMI design system ——— */
+.arch {
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+}
+.arch-full {
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pebble {
+  border-radius: 46% 54% 52% 48% / 58% 44% 56% 42%;
+  overflow: hidden;
+}
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.curve-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  width: 100%;
+  height: clamp(40px, 7vw, 120px);
+  pointer-events: none;
+}
+.display-xl {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-size: clamp(3.1rem, 11vw, 11.5rem);
+}
+.display-lg {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  font-size: clamp(2.6rem, 7.2vw, 7.5rem);
+}
+.eyebrow {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.34em;
+  font-weight: 600;
+}
+.btn-lux {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-lux::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--champagne);
+  transform: translateY(101%);
+  border-radius: 999px 999px 0 0;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-lux:hover::before,
+.btn-lux:focus-visible::before {
+  transform: translateY(0);
+  border-radius: 0;
+}
+.scroll-cue {
+  position: relative;
+  width: 1px;
+  height: 64px;
+  overflow: hidden;
+  background: rgba(245, 239, 229, 0.2);
+}
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 40%;
+  background: var(--champagne);
+  animation: cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes kenburns {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+.links-in { animation: item-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.links-btn { animation: item-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-kenburns { animation: kenburns 9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(260%); }
+}
+.menu-sheet {
+  animation: sheet-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.menu-item {
+  animation: item-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes sheet-in {
+  from { clip-path: circle(0% at 92% 4%); }
+  to { clip-path: circle(150% at 92% 4%); }
+}
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue::after,
+  .hero-kenburns,
+  .links-in,
+  .links-btn,
+  .menu-sheet,
+  .menu-item {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .editorial-mask img {
+    transition: none;
+  }
+  .editorial-mask:hover img {
+    transform: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
