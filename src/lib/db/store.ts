@@ -33,7 +33,9 @@ import type {
   WebsiteContent,
 } from '../types';
 
-const DB_DIR = path.join(process.cwd(), 'data');
+// Vercel's filesystem is read-only except /tmp. Without Supabase the site still renders
+// from a seeded /tmp copy, but data there is NOT durable — configure Supabase for production.
+const DB_DIR = process.env.VERCEL ? path.join('/tmp', 'alami-data') : path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DB_DIR, 'alami.db.json');
 
 // Process-wide async mutex to serialize atomic writes and prevent concurrent double bookings
