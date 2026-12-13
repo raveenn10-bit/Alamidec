@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPublicSiteData } from '@/lib/db/store';
 import HomeClient from '@/components/public/HomeClient';
+import { getHubLinks } from '@/lib/links';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,6 +48,7 @@ export default async function HomePage() {
         amenities={amenities}
         experiences={experiences}
         gallery={gallery}
+        hubLinks={getHubLinks(settings)}
       />
     </>
   );

@@ -10,6 +10,8 @@ import MotionStage, { Lines, SplitText } from './MotionStage';
 import FloatingSearchBar from './FloatingSearchBar';
 import InstagramIcon from './InstagramIcon';
 import Photo from './Photo';
+import LinkGate from './LinkGate';
+import type { HubLink } from '@/lib/links';
 import dynamic from 'next/dynamic';
 
 const VillaTour = dynamic(() => import('./villa3d/VillaTour'), {
@@ -23,6 +25,7 @@ interface HomeClientProps {
   amenities: Amenity[];
   experiences: Experience[];
   gallery: GalleryAsset[];
+  hubLinks: HubLink[];
 }
 
 const IVORY = '#F5EFE5';
@@ -64,7 +67,7 @@ function splitHeadline(text: string): string[] {
   return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
 }
 
-export default function HomeClient({ settings, content, amenities, experiences, gallery }: HomeClientProps) {
+export default function HomeClient({ settings, content, amenities, experiences, gallery, hubLinks }: HomeClientProps) {
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   const brand = settings.brand_name.replace(/\s*Villas$/i, '') || 'ALAMI';
@@ -103,6 +106,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
 
   return (
     <>
+      <LinkGate links={hubLinks} />
       <SiteHeader brandName={settings.brand_name} ctaLabel={content.hero_cta_label} />
 
       <MotionStage>
