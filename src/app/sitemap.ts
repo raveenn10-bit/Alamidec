@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app';
-  const routes = ['', '/villa', '/experiences', '/gallery', '/location', '/book', '/contact'];
+  const routes = ['', '/villa', '/villa/plan', '/experiences', '/gallery', '/location', '/book', '/contact'];
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),

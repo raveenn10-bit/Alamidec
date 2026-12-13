@@ -10,6 +10,12 @@ import MotionStage, { Lines, SplitText } from './MotionStage';
 import FloatingSearchBar from './FloatingSearchBar';
 import InstagramIcon from './InstagramIcon';
 import Photo from './Photo';
+import dynamic from 'next/dynamic';
+
+const VillaTour = dynamic(() => import('./villa3d/VillaTour'), {
+  ssr: false,
+  loading: () => <div className="h-[100svh] bg-[#efe7da]" />,
+});
 
 interface HomeClientProps {
   settings: PropertySettings;
@@ -290,6 +296,9 @@ export default function HomeClient({ settings, content, amenities, experiences, 
               </div>
             </div>
           </section>
+
+          {/* ───────────── 03b — WALK THE PLAN (3D) ───────────── */}
+          <VillaTour />
 
           {/* ───────────── 04 — A ROMANTIC ESCAPE ───────────── */}
           <section className="relative overflow-hidden bg-olive pb-28 pt-32 text-ivory sm:pb-40 sm:pt-44">

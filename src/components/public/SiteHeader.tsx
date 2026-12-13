@@ -15,6 +15,7 @@ interface SiteHeaderProps {
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/villa', label: 'The Villa' },
+  { href: '/villa/plan', label: '3D Plan' },
   { href: '/experiences', label: 'Experiences' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/location', label: 'Location' },
