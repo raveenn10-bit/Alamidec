@@ -5,7 +5,8 @@ import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 
-export const dynamic = 'force-dynamic';
+// Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Location',

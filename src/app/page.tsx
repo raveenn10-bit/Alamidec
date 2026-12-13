@@ -3,7 +3,8 @@ import { getPublicSiteData } from '@/lib/db/store';
 import HomeClient from '@/components/public/HomeClient';
 import { getHubLinks } from '@/lib/links';
 
-export const dynamic = 'force-dynamic';
+// Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getPublicSiteData();

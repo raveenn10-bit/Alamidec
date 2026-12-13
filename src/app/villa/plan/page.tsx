@@ -4,7 +4,8 @@ import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 import VillaTourClient from './VillaTourClient';
 
-export const dynamic = 'force-dynamic';
+// Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Villa Plan in 3D',

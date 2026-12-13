@@ -142,6 +142,8 @@ body {
 .links-btn { animation: item-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .tour-fade { animation: item-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .tour-panel { animation: item-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-film { animation: film-in 1.2s ease both; }
+@keyframes film-in { from { opacity: 0; } to { opacity: 1; } }
 .hero-kenburns { animation: kenburns 9s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes cue {
   0% { transform: translateY(-100%); }

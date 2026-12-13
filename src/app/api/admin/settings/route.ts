@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession, hashPassword } from '@/lib/auth';
@@ -31,6 +32,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  revalidatePath('/', 'layout');
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 

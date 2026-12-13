@@ -3,7 +3,8 @@ import { getPublicSiteData } from '@/lib/db/store';
 import { getHubLinks } from '@/lib/links';
 import LinkHub from '@/components/public/LinkHub';
 
-export const dynamic = 'force-dynamic';
+// Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Links',

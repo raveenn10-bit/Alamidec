@@ -11,6 +11,7 @@ import FloatingSearchBar from './FloatingSearchBar';
 import InstagramIcon from './InstagramIcon';
 import Photo from './Photo';
 import LinkGate from './LinkGate';
+import HeroMedia from './HeroMedia';
 import type { HubLink } from '@/lib/links';
 import dynamic from 'next/dynamic';
 
@@ -118,27 +119,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
             className="grain relative h-[100svh] min-h-[640px] overflow-hidden bg-espresso text-ivory"
           >
             <div data-hero-media className="absolute inset-0 will-change-transform"><div className="hero-kenburns absolute inset-0">
-              {/* Mobile-specific portrait composition */}
-              <div className="absolute inset-0 md:hidden">
-                <Photo src={content.hero_mobile_image} alt="ALAMI Villas pool and arched daybed" priority sizes="100vw" />
-                {content.hero_video_url && (
-                  <video
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src={content.hero_video_url}
-                    poster="/images/villa/curtains-poster.webp"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
-              {/* Desktop cinematic film with photographic poster */}
-              <div className="absolute inset-0 hidden md:block">
-                <Photo src={content.hero_desktop_image} alt="ALAMI Villas private pool pavilion" priority sizes="100vw" />
-              </div>
+              <HeroMedia desktop={content.hero_desktop_image} mobile={content.hero_mobile_image} video={content.hero_video_url} />
               </div>
               <div className="absolute inset-0 bg-gradient-to-b from-espresso/55 via-espresso/20 to-espresso/90" />
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_60%,transparent_30%,rgba(32,29,25,0.55)_100%)]" />

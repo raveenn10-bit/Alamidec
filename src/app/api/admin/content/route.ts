@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
@@ -5,6 +6,7 @@ import { getSupabaseAdmin, isSupabaseConfigured, mutateLocalDb } from '@/lib/db/
 import type { Amenity, Experience } from '@/lib/types';
 
 export async function PATCH(req: NextRequest) {
+  revalidatePath('/', 'layout');
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
