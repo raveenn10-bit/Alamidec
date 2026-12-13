@@ -45,6 +45,7 @@ export const ROOMS: Room[] = [
     floor: 'cement',
     blurb: 'Covered terrace between pool and bedroom, with a bar counter, stools and lounge chairs.',
     photos: [
+      { src: '/images/villa/terrace-pool-view.webp', alt: 'View from the terrace to the pool' },
       { src: '/images/villa/pool-bar.webp', alt: 'Poolside lounge and bar' },
       { src: '/images/villa/pool-corner-bar.webp', alt: 'Terrace bar beside the stone wall' },
       { src: '/images/villa/pool-pavilion.webp', alt: 'Pool pavilion seating' },

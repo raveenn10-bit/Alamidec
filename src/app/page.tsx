@@ -22,7 +22,7 @@ export default async function HomePage() {
     '@type': 'LodgingBusiness',
     name: settings.brand_name,
     logo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/brand/alami-logo.webp`,
-    image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/villa/pool-pavilion.webp`,
+    image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/villa/terrace-pool-view.webp`,
     description: content.seo_description,
     address: {
       '@type': 'PostalAddress',

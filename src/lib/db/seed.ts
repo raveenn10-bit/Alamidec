@@ -43,7 +43,7 @@ export function createInitialSeed(): AlamiDatabase {
       hero_headline: 'Where Love Meets Paradise.',
       hero_supporting: 'An intimate tropical escape on Sri Lanka’s southern coast.',
       hero_cta_label: 'Reserve Your Escape',
-      hero_desktop_image: '/images/villa/pool-pavilion.webp',
+      hero_desktop_image: '/images/villa/terrace-pool-view.webp',
       hero_mobile_image: '/images/villa/pool-arch-daybed.webp',
       hero_video_url: '/video/alami-curtains.mp4',
       about_eyebrow: '01 / THE SANCTUARY',
@@ -239,6 +239,18 @@ export function createInitialSeed(): AlamiDatabase {
     pricing_rules: [],
     payments: [],
     gallery_assets: [
+      {
+        id: 'gal-hero',
+        title: 'From the Pool Terrace',
+        caption: 'Teak and rattan chairs looking out to the pool, arched daybed and garden.',
+        alt_text: 'View from the covered pool terrace to the private pool at ALAMI Villas',
+        category: 'Pool & Courtyard',
+        image_url: '/images/villa/terrace-pool-view.webp',
+        is_featured: true,
+        is_factual_property_photo: true,
+        sort_order: -10,
+        created_at: now,
+      },
       {
         id: 'gal-new-1',
         title: 'Garden Rain Shower',

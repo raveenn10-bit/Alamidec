@@ -44,9 +44,9 @@ export const metadata: Metadata = {
       'An intimate tropical escape on Sri Lanka’s southern coast. Two private bedrooms, two bathrooms, private courtyard pool, up to 4 guests.',
     images: [
       {
-        url: '/images/villa/pool-pavilion.webp',
-        width: 1280,
-        height: 960,
+        url: '/images/villa/terrace-pool-view.webp',
+        width: 2080,
+        height: 1560,
         alt: 'ALAMI Villas private pool pavilion in Mihiripenna, Galle, Sri Lanka',
       },
     ],
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'ALAMI Villas | Private Luxury Honeymoon Villa in Galle, Sri Lanka',
     description: 'An intimate tropical escape on Sri Lanka’s southern coast.',
-    images: ['/images/villa/pool-pavilion.webp'],
+    images: ['/images/villa/terrace-pool-view.webp'],
   },
 };
 
