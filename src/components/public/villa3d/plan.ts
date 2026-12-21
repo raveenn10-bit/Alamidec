@@ -45,6 +45,8 @@ export const ROOMS: Room[] = [
     floor: 'cement',
     blurb: 'Covered terrace between pool and bedroom, with a bar counter, stools and lounge chairs.',
     photos: [
+      { src: '/images/villa/veranda-wide-pool.webp', alt: 'Veranda lounge facing the pool' },
+      { src: '/images/villa/veranda-lounge-bar.webp', alt: 'Veranda lounge and stone bar' },
       { src: '/images/villa/terrace-pool-view.webp', alt: 'View from the terrace to the pool' },
       { src: '/images/villa/pool-bar.webp', alt: 'Poolside lounge and bar' },
       { src: '/images/villa/pool-corner-bar.webp', alt: 'Terrace bar beside the stone wall' },
@@ -81,7 +83,12 @@ export const ROOMS: Room[] = [
     rect: [860, 78, 1015, 495],
     floor: 'teak',
     blurb: 'En-suite bathroom with walk-in glass shower, microcement vanity and WC.',
-    photos: [{ src: '/images/villa/bathroom-shower-vanity.webp', alt: 'Bathroom with glass shower and stone-filled basin' }],
+    photos: [
+      { src: '/images/villa/bathroom-shower-vanity.webp', alt: 'Bathroom with glass shower and stone-filled basin' },
+      { src: '/images/villa/master-bath-pebble-basin.webp', alt: 'Pebble basin beside the walk-in shower' },
+      { src: '/images/villa/master-bath-stone-wc.webp', alt: 'Volcanic stone wall and floating vanity' },
+      { src: '/images/villa/master-bath-rain-shower.webp', alt: 'Brass rain shower' },
+    ],
     view: { pos: [3.5, 8.5, 3], target: [3.9, 0, -3.5] },
   },
   {
@@ -99,7 +106,11 @@ export const ROOMS: Room[] = [
     rect: [1180, 78, 1505, 440],
     floor: 'teak',
     blurb: 'Second bathroom with shower, vanity and WC.',
-    photos: [{ src: '/images/villa/powder-room-vanity.webp', alt: 'Vanity with rattan pendants and stone wall' }],
+    photos: [
+      { src: '/images/villa/garden-bath-wide.webp', alt: 'Garden Room bathroom with vanity and glass shower' },
+      { src: '/images/villa/garden-bath-vanity-glow.webp', alt: 'Backlit mirror above the pebble basin' },
+      { src: '/images/villa/garden-bath-shower.webp', alt: 'Walk-in rain shower' },
+    ],
     view: { pos: [9.5, 8.5, 3], target: [9.3, 0, -3.8] },
   },
   {
