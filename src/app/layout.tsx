@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import Link from 'next/link';
+import ConsentAnalytics from '@/components/platform/ConsentAnalytics';
+import ChatWidget from '@/components/platform/ChatWidget';
+import { getPublicPlatform } from '@/lib/platform/public';
 
 const cormorant = localFont({
   src: [
@@ -23,7 +27,7 @@ const manrope = localFont({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: 'ALAMI Villas | Private Luxury Honeymoon Villa in Mihiripenna, Galle',
@@ -59,15 +63,48 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const p = await getPublicPlatform();
+    return {
+      ...baseMetadata,
+      ...(p.analytics.search_console_verification ? { verification: { google: p.analytics.search_console_verification } } : {}),
+      ...(p.brand.favicon_url ? { icons: { icon: p.brand.favicon_url } } : {}),
+    };
+  } catch {
+    return baseMetadata;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const platform = await getPublicPlatform();
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
       <body className="min-h-screen bg-ivory text-espresso antialiased">
         {children}
+        {(platform.legalLinks.length > 0 || platform.social.facebook || platform.social.tiktok) && (
+          <nav aria-label="Legal and social" className="bg-espresso text-sand/70 text-[11px] uppercase tracking-[0.18em] border-t border-ivory/10 print:hidden">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex flex-wrap gap-x-5 gap-y-2">
+              {platform.legalLinks.map((l) => (
+                <Link key={l.slug} href={`/legal/${l.slug}`} className="hover:text-ivory">{l.title}</Link>
+              ))}
+              {platform.social.facebook && <a href={platform.social.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-ivory">Facebook</a>}
+              {platform.social.tiktok && <a href={platform.social.tiktok} target="_blank" rel="noopener noreferrer" className="hover:text-ivory">TikTok</a>}
+              {platform.brand.copyright && <span className="normal-case tracking-normal">{platform.brand.copyright}</span>}
+            </div>
+          </nav>
+        )}
+        <ConsentAnalytics
+          ga4={platform.analytics.ga4_id}
+          gtm={platform.analytics.gtm_id}
+          pixel={platform.analytics.meta_pixel_id}
+          cfToken={platform.analytics.cf_beacon_token}
+        />
+        {platform.chat.enabled && <ChatWidget name={platform.chat.name} planner={platform.chat.planner} />}
       </body>
     </html>
   );

@@ -3,11 +3,12 @@ import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 import VillaTourClient from './VillaTourClient';
+import { withSeo } from '@/lib/platform/public';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Villa Plan in 3D',
   description: 'Explore the ALAMI Villas layout in 3D — two bedrooms, two bathrooms, living and dining, kitchen, pool terrace and private parking.',
   alternates: { canonical: '/villa/plan' },
@@ -24,4 +25,8 @@ export default async function VillaPlanPage() {
       <SiteFooter settings={settings} content={content} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo('/villa/plan', baseMetadata);
 }

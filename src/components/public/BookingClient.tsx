@@ -1,5 +1,6 @@
 'use client';
 
+import { trackConversion } from '@/components/platform/ConsentAnalytics';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -186,6 +187,7 @@ export default function BookingClient({
         setSubmitError(data.error || 'Could not submit reservation request.');
         return;
       }
+      trackConversion('booking_inquiry', { nights: data.booking?.nights });
       setConfirmedBooking(data.booking);
     } catch {
       setSubmitError('Network error while submitting your booking. Please try again.');

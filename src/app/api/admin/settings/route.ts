@@ -73,7 +73,7 @@ export async function PATCH(req: NextRequest) {
       }
       const email = sanitizeText(body.email, 160).toLowerCase();
       const fullName = sanitizeText(body.full_name, 100);
-      const role: AdminRole = ['owner', 'manager', 'staff'].includes(body.role)
+      const role: AdminRole = ['owner', 'manager', 'staff', 'developer'].includes(body.role)
         ? body.role
         : 'staff';
       const password = typeof body.password === 'string' ? body.password : '';

@@ -3,11 +3,12 @@ import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 import ContactClient from '@/components/public/ContactClient';
+import { withSeo } from '@/lib/platform/public';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Contact & FAQ',
   description:
     'Contact ALAMI Villas in Mihiripenna, Galle, read frequently asked questions, and review booking and cancellation policies.',
@@ -42,4 +43,8 @@ export default async function ContactPage() {
       <SiteFooter settings={settings} content={content} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo('/contact', baseMetadata);
 }

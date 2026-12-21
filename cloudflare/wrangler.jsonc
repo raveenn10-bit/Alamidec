@@ -1,0 +1,10 @@
+// ALAMI Villas backend Worker — NOT deployed yet. Fill IDs after creating resources.
+{
+  "name": "alami-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "alami-db", "database_id": "REPLACE_AFTER_wrangler_d1_create", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "alami-media" }],
+  "triggers": { "crons": ["0 */6 * * *"] }
+  // Secrets: npx wrangler secret put BACKEND_TOKEN
+}

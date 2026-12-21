@@ -104,7 +104,26 @@ function writeLocalDb(db: AlamiDatabase): void {
   fs.renameSync(tmpFile, DB_FILE);
 }
 
+/** Overlay social links managed in Marketing & SEO onto the property settings. */
+async function overlaySocial<T extends { settings: PropertySettings }>(data: T): Promise<T> {
+  try {
+    const { getDoc } = await import('../platform/store');
+    const m = await getDoc('marketing');
+    const s = { ...data.settings };
+    if (m.social.instagram) s.instagram_url = m.social.instagram;
+    if (m.social.google_maps) s.google_maps_url = m.social.google_maps;
+    if (m.social.whatsapp) s.whatsapp_number = m.social.whatsapp.replace(/[^\d]/g, '');
+    return { ...data, settings: s };
+  } catch {
+    return data;
+  }
+}
+
 export async function getPublicSiteData() {
+  return overlaySocial(await loadPublicSiteData());
+}
+
+async function loadPublicSiteData() {
   if (isSupabaseConfigured()) {
     const sb = getSupabaseAdmin()!;
     const [settingsRes, contentRes, amenitiesRes, expRes, galleryRes] = await Promise.all([

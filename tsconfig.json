@@ -35,7 +35,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts"
   ],
-  "exclude": [
+  "exclude": ["cloudflare", 
     "node_modules"
   ]
 }

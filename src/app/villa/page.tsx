@@ -4,11 +4,12 @@ import { ArrowRight, Bath, BedDouble, Check, Clock, Users } from 'lucide-react';
 import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
+import { withSeo } from '@/lib/platform/public';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'The Villa',
   description:
     'Explore ALAMI Villas in Mihiripenna, Galle: two private bedrooms, two bathrooms, secluded courtyard pool, living sanctuary, and full kitchen for up to 4 guests.',
@@ -208,4 +209,8 @@ export default async function VillaPage() {
       <SiteFooter settings={settings} content={content} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo('/villa', baseMetadata);
 }

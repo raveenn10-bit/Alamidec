@@ -3,11 +3,12 @@ import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 import GalleryClient from '@/components/public/GalleryClient';
+import { withSeo } from '@/lib/platform/public';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Gallery',
   description:
     'Photographs of ALAMI Villas in Mihiripenna, Galle: private courtyard pool, living sanctuary, teak bedrooms, kitchen, and coastal atmosphere.',
@@ -46,4 +47,8 @@ export default async function GalleryPage() {
       <SiteFooter settings={settings} content={content} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo('/gallery', baseMetadata);
 }

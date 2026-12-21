@@ -3,10 +3,11 @@ import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 import BookingClient from '@/components/public/BookingClient';
+import { withSeo } from '@/lib/platform/public';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Reserve Your Escape',
   description:
     'Check live availability and request a private stay at ALAMI Villas in Mihiripenna, Galle, Sri Lanka.',
@@ -56,4 +57,8 @@ export default async function BookPage({
       <SiteFooter settings={settings} content={content} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo('/book', baseMetadata);
 }

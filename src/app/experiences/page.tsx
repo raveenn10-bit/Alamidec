@@ -4,11 +4,12 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
+import { withSeo } from '@/lib/platform/public';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Honeymoon & Experiences',
   description:
     'Romantic escapes, unhurried mornings, and southern Sri Lanka coastal living at ALAMI Villas in Mihiripenna, Galle.',
@@ -117,4 +118,8 @@ export default async function ExperiencesPage() {
       <SiteFooter settings={settings} content={content} />
     </>
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo('/experiences', baseMetadata);
 }

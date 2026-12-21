@@ -265,7 +265,7 @@ export function SettingsTab({
   const [newPassword, setNewPassword] = useState('');
   const [staffName, setStaffName] = useState('');
   const [staffEmail, setStaffEmail] = useState('');
-  const [staffRole, setStaffRole] = useState<'manager' | 'staff'>('staff');
+  const [staffRole, setStaffRole] = useState<'manager' | 'staff' | 'developer'>('staff');
   const [staffPass, setStaffPass] = useState('');
   const [msg, setMsg] = useState('');
 
@@ -515,11 +515,11 @@ export function SettingsTab({
             />
             <select
               value={staffRole}
-              onChange={(e) => setStaffRole(e.target.value as 'manager' | 'staff')}
+              onChange={(e) => setStaffRole(e.target.value as 'manager' | 'staff' | 'developer')}
               className="border border-stone-300 px-3 py-2 text-sm"
             >
               <option value="staff">Staff</option>
-              <option value="manager">Manager</option>
+              <option value="manager">Manager</option><option value="developer">Developer (Harsh Apex)</option>
             </select>
             <input
               type="password"

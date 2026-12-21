@@ -9,7 +9,7 @@ export type BookingStatus =
 export type BookingSource = 'Website' | 'WhatsApp' | 'Airbnb' | 'Booking.com' | 'Manual';
 export type CurrencyCode = 'USD' | 'LKR';
 export type PaymentStatus = 'Unpaid' | 'Partially Paid' | 'Paid' | 'Refunded';
-export type AdminRole = 'owner' | 'manager' | 'staff';
+export type AdminRole = 'owner' | 'manager' | 'staff' | 'developer';
 export type InquiryStatus = 'New' | 'Contacted' | 'Resolved';
 
 export interface AdminUser {

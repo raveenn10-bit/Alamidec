@@ -5,7 +5,16 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   BarChart3,
+  Bot,
+  Briefcase,
   Calendar,
+  ClipboardCheck,
+  FileText,
+  FlaskConical,
+  Megaphone,
+  MessagesSquare,
+  Plug,
+  ShieldCheck,
   CalendarCheck,
   CreditCard,
   ExternalLink,
@@ -28,6 +37,14 @@ import PricingTab from './PricingTab';
 import { GuestsTab, PaymentsTab } from './GuestsPaymentsTab';
 import { ContentTab, GalleryTab } from './ContentGalleryTab';
 import { InquiriesTab, ReportsTab, SettingsTab } from './InquiriesReportsSettingsTab';
+import AiConciergeTab from './platform/AiConciergeTab';
+import InboxTab from './platform/InboxTab';
+import MarketingSeoTab from './platform/MarketingSeoTab';
+import IntegrationsTab from './platform/IntegrationsTab';
+import PagesBrandTab from './platform/PagesBrandTab';
+import { ChecklistTab, ProjectTab } from './platform/ChecklistProjectTabs';
+import { ExtrasTab, PrivacyTab } from './platform/ExtrasPrivacyTabs';
+import { Toaster } from './platform/ui';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -40,7 +57,16 @@ const TABS = [
   { id: 'gallery', label: 'Gallery', icon: ImageIcon },
   { id: 'inquiries', label: 'Inquiries', icon: Inbox },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
+  { id: 'inbox', label: 'AI Inbox', icon: MessagesSquare },
+  { id: 'ai', label: 'AI Concierge', icon: Bot },
+  { id: 'marketing', label: 'Marketing & SEO', icon: Megaphone },
+  { id: 'pages', label: 'Policies & Brand', icon: FileText },
+  { id: 'integrations', label: 'Integrations', icon: Plug },
+  { id: 'checklist', label: 'Onboarding Checklist', icon: ClipboardCheck },
+  { id: 'extras', label: 'Phase 2 Features', icon: FlaskConical },
+  { id: 'privacy', label: 'Privacy & Consent', icon: ShieldCheck },
   { id: 'settings', label: 'Settings & Security', icon: Settings },
+  { id: 'project', label: 'Project (Harsh Apex)', icon: Briefcase, restricted: true },
 ];
 
 interface DashboardPayload {
@@ -105,10 +131,13 @@ export default function AdminShell() {
     );
   }
 
-  const currentTabMeta = TABS.find((t) => t.id === activeTab) || TABS[0];
+  const role = payload.session.role;
+  const visibleTabs = TABS.filter((t) => !('restricted' in t) || role === 'owner' || role === 'developer');
+  const currentTabMeta = visibleTabs.find((t) => t.id === activeTab) || visibleTabs[0];
 
   return (
     <div className="min-h-screen bg-[#F4F3EF] text-espresso flex">
+      <Toaster />
       {/* Sidebar Desktop */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-espresso text-ivory shrink-0 no-print">
         <div className="p-6 border-b border-ivory/10">
@@ -119,7 +148,7 @@ export default function AdminShell() {
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
@@ -176,7 +205,7 @@ export default function AdminShell() {
                 </button>
               </div>
               <nav className="mt-4 space-y-1">
-                {TABS.map((tab) => {
+                {visibleTabs.map((tab) => {
                   const Icon = tab.icon;
                   return (
                     <button
@@ -303,6 +332,15 @@ export default function AdminShell() {
               settings={payload.data.property_settings}
             />
           )}
+          {activeTab === 'inbox' && <InboxTab />}
+          {activeTab === 'ai' && <AiConciergeTab role={role} />}
+          {activeTab === 'marketing' && <MarketingSeoTab role={role} bookings={payload.data.bookings} inquiries={payload.data.inquiries} />}
+          {activeTab === 'pages' && <PagesBrandTab role={role} />}
+          {activeTab === 'integrations' && <IntegrationsTab role={role} />}
+          {activeTab === 'checklist' && <ChecklistTab role={role} />}
+          {activeTab === 'extras' && <ExtrasTab role={role} />}
+          {activeTab === 'privacy' && <PrivacyTab role={role} />}
+          {activeTab === 'project' && (role === 'owner' || role === 'developer') && <ProjectTab />}
           {activeTab === 'settings' && (
             <SettingsTab
               settings={payload.data.property_settings}

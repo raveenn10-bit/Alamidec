@@ -1,5 +1,6 @@
 'use client';
 
+import { trackConversion } from '@/components/platform/ConsentAnalytics';
 import InstagramIcon from './InstagramIcon';
 
 import { useMemo, useState } from 'react';
@@ -57,6 +58,7 @@ export default function ContactClient({
         setError(data.error || 'Could not send inquiry.');
         return;
       }
+      trackConversion('contact_form');
       setSent(true);
       setName('');
       setEmail('');
