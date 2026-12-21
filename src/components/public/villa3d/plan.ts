@@ -108,7 +108,12 @@ export const ROOMS: Room[] = [
     rect: [1180, 440, 1505, 820],
     floor: 'cement',
     blurb: 'Second bedroom, opening through full-height sliding glass onto the garden.',
-    photos: [],
+    photos: [
+      { src: '/images/villa/garden-room-evening.webp', alt: 'Garden Room in evening light' },
+      { src: '/images/villa/garden-room-bed-window.webp', alt: 'Bed facing the tropical garden' },
+      { src: '/images/villa/garden-room-headboard.webp', alt: 'Curved headboard with rattan pendants' },
+      { src: '/images/villa/garden-room-teak-doors.webp', alt: 'Garden Room through teak doors' },
+    ],
     view: { pos: [11, 8, 10], target: [9.3, 0, 2.2] },
   },
   {
