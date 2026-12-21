@@ -67,7 +67,12 @@ export const ROOMS: Room[] = [
     rect: [600, 78, 860, 495],
     floor: 'cement',
     blurb: 'Opens through glass sliding doors directly onto the pool terrace, with an en-suite bathroom.',
-    photos: [{ src: '/images/villa/bedroom-suite.webp', alt: 'Bedroom with arched niche' }],
+    photos: [
+      { src: '/images/villa/bedroom-suite.webp', alt: 'Bedroom with arched niche' },
+      { src: '/images/villa/bed-platform-front.webp', alt: 'Sculpted microcement platform bed' },
+      { src: '/images/villa/bed-pool-view-wide.webp', alt: 'Bedroom opening to the private pool' },
+      { src: '/images/villa/bedroom-teak-ceiling.webp', alt: 'Teak ceiling and microcement walls' },
+    ],
     view: { pos: [0.5, 9, 4], target: [1.2, 0, -3.5] },
   },
   {
