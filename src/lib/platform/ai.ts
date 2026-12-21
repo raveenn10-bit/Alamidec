@@ -1,6 +1,7 @@
 import { calculateServerPrice, diffNights, getColomboToday, isValidIsoDate, sanitizeText } from '../dates';
 import { checkAvailabilityInDb, getFullDatabase, getSupabaseAdmin, isSupabaseConfigured, logNotification, mutateLocalDb } from '../db/store';
 import { getDoc, getDocs, newId, updateDoc } from './store';
+import { FACILITIES, NEARBY, roadEstimate } from '../nearby';
 import type { AiSettings, ChannelId, Conversation, KbEntry } from './schema';
 
 /* ---------------- Provider abstraction ---------------- */
@@ -85,6 +86,8 @@ async function buildKnowledge(): Promise<string> {
     db.website_content.cancellation_policy ? `Cancellation policy: ${db.website_content.cancellation_policy}` : '',
     ...db.amenities.filter((a) => a.is_active && a.is_verified).map((a) => `Amenity: ${a.title} — ${a.description}`),
     ...db.website_content.faqs.map((f) => `FAQ: ${f.question} → ${f.answer}`),
+    `Facilities & experiences: ${FACILITIES.map((f) => f.label).join(', ')} (extras arranged on request; prices on request).`,
+    ...NEARBY.map((p) => { const e = roadEstimate(p); return `Nearby (${p.category}): ${p.name} — ${p.note}, approx ${e.km} km / ${e.minutes} min drive. Map: ${p.maps}`; }),
   ].filter(Boolean);
   const approved = (kb as KbEntry[]).filter((e) => e.status === 'published');
   const kbText = approved.map((e) => `[${e.category}] ${e.title}: ${e.content}`).join('\n');

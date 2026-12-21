@@ -5,6 +5,7 @@ import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
 import { withSeo } from '@/lib/platform/public';
+import { NearbyAttractions, VillaFacilities } from '@/components/public/NearbyAndFacilities';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
@@ -111,6 +112,7 @@ export default async function LocationPage() {
             </div>
           </div>
         </section>
+        <NearbyAttractions />
       </main>
 
       <SiteFooter settings={settings} content={content} />
