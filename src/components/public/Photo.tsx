@@ -18,6 +18,8 @@ export default function Photo({
   priority?: boolean;
   className?: string;
 }) {
+  // Rounded corners for framed photos; full-bleed (100vw) images stay square.
+  if (sizes !== '100vw') className = `${className} photo-r`;
   const optimisable = src.startsWith('/') || /\.supabase\.co\//.test(src);
   if (!optimisable) {
     // eslint-disable-next-line @next/next/no-img-element

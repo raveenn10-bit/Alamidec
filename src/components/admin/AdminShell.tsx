@@ -136,7 +136,7 @@ export default function AdminShell() {
   const currentTabMeta = visibleTabs.find((t) => t.id === activeTab) || visibleTabs[0];
 
   return (
-    <div className="min-h-screen bg-[#F4F3EF] text-espresso flex">
+    <div data-admin className="min-h-screen bg-[#F4F3EF] text-espresso flex">
       <Toaster />
       {/* Sidebar Desktop */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-espresso text-ivory shrink-0 no-print">

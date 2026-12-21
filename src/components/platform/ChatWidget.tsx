@@ -71,7 +71,7 @@ export default function ChatWidget({ name, planner }: { name: string; planner: b
   return (
     <div className="fixed bottom-5 right-5 z-[55] print:hidden">
       {open ? (
-        <div className="w-[min(92vw,360px)] h-[min(70vh,520px)] bg-ivory border border-sand shadow-2xl flex flex-col text-espresso">
+        <div className="w-[min(92vw,360px)] h-[min(70vh,520px)] rounded-2xl overflow-hidden bg-ivory border border-sand shadow-2xl flex flex-col text-espresso">
           <div className="flex items-center justify-between px-4 py-3 bg-espresso text-ivory">
             <div>
               <p className="font-editorial text-lg leading-none">{name}</p>

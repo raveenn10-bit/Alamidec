@@ -195,3 +195,31 @@ body {
     display: none !important;
   }
 }
+
+/* ---------- Soft rounded edges (public site only; admin keeps its own UI) ---------- */
+body:not(:has([data-admin])) :is(button, a[class*="px-"][class*="py-"], a.inline-flex[class*="border"]) {
+  border-radius: 9999px;
+}
+body:not(:has([data-admin])) :is(input, select) { border-radius: 0.75rem; }
+body:not(:has([data-admin])) textarea { border-radius: 1rem; }
+body:not(:has([data-admin])) main :is([class*="border-sand"][class*="p-"], [class*="shadow-lg"], [class*="shadow-xl"]) { border-radius: 1.25rem; }
+img.photo-r { border-radius: 1.25rem; }
+:is(div, figure, a, button):has(> img.photo-r) { border-radius: 1.25rem; overflow: hidden; }
+
+/* ---------- WhatsApp floating button pulse ---------- */
+.wa-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #25D366;
+  opacity: 0.55;
+  animation: wa-pulse 2.2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.wa-pulse-2 { animation-delay: 1.1s; }
+@keyframes wa-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-pulse { animation: none; opacity: 0; }
+}

@@ -4,6 +4,8 @@ import './globals.css';
 import Link from 'next/link';
 import ConsentAnalytics from '@/components/platform/ConsentAnalytics';
 import ChatWidget from '@/components/platform/ChatWidget';
+import WhatsAppButton from '@/components/platform/WhatsAppButton';
+import { getPublicSiteData } from '@/lib/db/store';
 import { getPublicPlatform } from '@/lib/platform/public';
 
 const cormorant = localFont({
@@ -80,6 +82,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const platform = await getPublicPlatform();
+  const { settings: siteSettings } = await getPublicSiteData();
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
       <body className="min-h-screen bg-ivory text-espresso antialiased">
@@ -102,6 +105,7 @@ export default async function RootLayout({
           pixel={platform.analytics.meta_pixel_id}
           cfToken={platform.analytics.cf_beacon_token}
         />
+        <WhatsAppButton number={platform.social.whatsapp || siteSettings.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ''} />
         {platform.chat.enabled && <ChatWidget name={platform.chat.name} planner={platform.chat.planner} />}
       </body>
     </html>

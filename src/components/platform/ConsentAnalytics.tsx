@@ -118,7 +118,7 @@ export default function ConsentAnalytics({ ga4, gtm, pixel, cfToken }: Props) {
       )}
 
       {ready && anyTracker && !consent && (
-        <div role="dialog" aria-label="Cookie preferences" className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[60] bg-ivory text-espresso border border-sand shadow-xl p-5 text-sm space-y-3">
+        <div role="dialog" aria-label="Cookie preferences" className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[60] rounded-2xl bg-ivory text-espresso border border-sand shadow-xl p-5 text-sm space-y-3">
           <p className="font-editorial text-xl">Your privacy</p>
           <p className="text-espresso/75 text-xs leading-relaxed">
             We use optional cookies to understand visits and improve our marketing. Essential site functions work without them.{' '}
