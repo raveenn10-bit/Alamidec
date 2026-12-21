@@ -8,10 +8,8 @@ import { getPublicPlatform } from '@/lib/platform/public';
 
 const cormorant = localFont({
   src: [
-    { path: './fonts/cormorant-garamond-latin-300-normal.woff2', weight: '300', style: 'normal' },
-    { path: './fonts/cormorant-garamond-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/cormorant-garamond-latin-400-italic.woff2', weight: '400', style: 'italic' },
-    { path: './fonts/cormorant-garamond-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/playfair-display-latin-wght-normal.woff2', weight: '400 900', style: 'normal' },
+    { path: './fonts/playfair-display-latin-wght-italic.woff2', weight: '400 900', style: 'italic' },
   ],
   variable: '--font-cormorant',
   display: 'swap',
@@ -19,8 +17,8 @@ const cormorant = localFont({
 });
 
 const manrope = localFont({
-  src: './fonts/manrope-latin-wght-normal.woff2',
-  weight: '200 800',
+  src: './fonts/inter-latin-wght-normal.woff2',
+  weight: '100 900',
   variable: '--font-manrope',
   display: 'swap',
 });
