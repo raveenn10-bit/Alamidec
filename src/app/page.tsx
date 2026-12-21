@@ -3,6 +3,7 @@ import { getPublicSiteData } from '@/lib/db/store';
 import HomeClient from '@/components/public/HomeClient';
 import { getHubLinks } from '@/lib/links';
 import { withSeo, getPublicPlatform } from '@/lib/platform/public';
+import { NearbyAttractions, VillaFacilities } from '@/components/public/NearbyAndFacilities';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
@@ -63,6 +64,7 @@ export default async function HomePage() {
         experiences={experiences}
         gallery={gallery}
         hubLinks={getHubLinks(settings, platform.social)}
+        extraSections={<><VillaFacilities /><NearbyAttractions /></>}
       />
     </>
   );

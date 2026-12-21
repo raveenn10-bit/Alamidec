@@ -21,6 +21,7 @@ const VillaTour = dynamic(() => import('./villa3d/VillaTour'), {
 });
 
 interface HomeClientProps {
+  extraSections?: React.ReactNode;
   settings: PropertySettings;
   content: WebsiteContent;
   amenities: Amenity[];
@@ -68,7 +69,7 @@ function splitHeadline(text: string): string[] {
   return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
 }
 
-export default function HomeClient({ settings, content, amenities, experiences, gallery, hubLinks }: HomeClientProps) {
+export default function HomeClient({ settings, content, amenities, experiences, gallery, hubLinks, extraSections }: HomeClientProps) {
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   const brand = settings.brand_name.replace(/\s*Villas$/i, '') || 'ALAMI';
@@ -485,6 +486,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
           </section>
 
           {/* ───────────── 08 — RESERVE YOUR ESCAPE ───────────── */}
+          {extraSections}
           <section id="reserve" className="grain relative overflow-hidden bg-olive py-28 text-ivory sm:py-40">
             <Curve fill={IVORY} />
             <div className="absolute inset-0 opacity-25">
