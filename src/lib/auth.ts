@@ -10,6 +10,17 @@ function getSessionSecret(): Uint8Array {
   if (envSecret && envSecret.length >= 16) {
     return new TextEncoder().encode(envSecret);
   }
+  // On Vercel without ADMIN_SESSION_SECRET, every serverless instance would otherwise get its own
+  // random secret, so a session created on one instance fails on the next request (login loop).
+  // Derive a per-deployment secret instead. Set ADMIN_SESSION_SECRET in Vercel for full security.
+  const dep = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL;
+  if (dep) {
+    const derived = crypto
+      .createHash('sha256')
+      .update(`alami-session:${dep}:${process.env.VERCEL_PROJECT_ID || ''}:${process.env.VERCEL_GIT_REPO_ID || ''}`)
+      .digest('hex');
+    return new TextEncoder().encode(derived);
+  }
   // Ephemeral deterministic process secret for local/dev when env is unset
   const globalAny = globalThis as unknown as { __alamiSecret?: string };
   if (!globalAny.__alamiSecret) {
