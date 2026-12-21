@@ -34,6 +34,8 @@ export const ROOMS: Room[] = [
     photos: [
       { src: '/images/villa/pool-float.webp', alt: 'Floating on the private pool' },
       { src: '/images/villa/pool-arch-daybed.webp', alt: 'Arched daybed beside the pool' },
+      { src: '/images/villa/pool-arch-daybed-front.webp', alt: 'Volcanic stone arch and daybed' },
+      { src: '/images/villa/pool-daybed-shower.webp', alt: 'Daybed and garden shower' },
       { src: '/images/villa/pool-float-shower.webp', alt: 'Pool with the garden shower behind' },
     ],
     view: { pos: [-15, 8.5, 6], target: [-7, 0, -3] },
@@ -50,6 +52,7 @@ export const ROOMS: Room[] = [
       { src: '/images/villa/terrace-pool-view.webp', alt: 'View from the terrace to the pool' },
       { src: '/images/villa/pool-bar.webp', alt: 'Poolside lounge and bar' },
       { src: '/images/villa/pool-corner-bar.webp', alt: 'Terrace bar beside the stone wall' },
+      { src: '/images/villa/veranda-bar-stools.webp', alt: 'Rattan bar stools at the veranda bar' },
       { src: '/images/villa/pool-pavilion.webp', alt: 'Pool pavilion seating' },
     ],
     view: { pos: [-9, 7, 5], target: [-3.2, 0, -3.2] },
@@ -137,6 +140,7 @@ export const ROOMS: Room[] = [
       { src: '/images/villa/living-niches-lounge.webp', alt: 'Lounge beneath illuminated arches' },
       { src: '/images/villa/living-dining-wide.webp', alt: 'Open-plan living and dining' },
       { src: '/images/villa/dining-courtyard.webp', alt: 'Dining table opening to the garden' },
+      { src: '/images/villa/living-open-doors.webp', alt: 'Living room opening onto the courtyard' },
     ],
     view: { pos: [3, 9, 11.5], target: [3, 0, 2] },
   },
@@ -146,7 +150,11 @@ export const ROOMS: Room[] = [
     rect: [600, 495, 700, 695],
     floor: 'cement',
     blurb: 'Fully fitted private kitchen with hob, sink and refrigerator.',
-    photos: [{ src: '/images/villa/kitchen.webp', alt: 'Villa kitchen' }],
+    photos: [
+      { src: '/images/villa/kitchen-full.webp', alt: 'Fully equipped kitchen' },
+      { src: '/images/villa/kitchen-window.webp', alt: 'Cooker and worktop beneath the window' },
+      { src: '/images/villa/kitchen.webp', alt: 'Villa kitchen' },
+    ],
     view: { pos: [-1.5, 6.5, 6.5], target: [-0.2, 0, 1] },
   },
   {
@@ -164,7 +172,12 @@ export const ROOMS: Room[] = [
     rect: [30, 495, 505, 980],
     floor: 'grass',
     blurb: 'Secure parking behind a remote-controlled roller door, with a separate side entrance.',
-    photos: [{ src: '/images/villa/entrance-signage.webp', alt: 'ALAMI Villas sign and arched gateway' }],
+    photos: [
+      { src: '/images/villa/parking-car-shutter.webp', alt: 'Car parked in the private courtyard' },
+      { src: '/images/villa/parking-courtyard-palms.webp', alt: 'Stone-paved parking courtyard' },
+      { src: '/images/villa/street-arched-gate.webp', alt: 'Arched teak door and vehicle gate' },
+      { src: '/images/villa/entrance-signage.webp', alt: 'ALAMI Villas sign and arched gateway' },
+    ],
     view: { pos: [-14, 9, 14], target: [-7.5, 0, 3.5] },
   },
   {
