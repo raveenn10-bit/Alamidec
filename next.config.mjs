@@ -6,15 +6,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 31536000,
+    loader: 'custom',
+    loaderFile: './src/lib/image-loader.ts',
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-      },
-    ],
   },
   webpack(config) {
     config.resolve.alias['@'] = path.join(__dirname, 'src');

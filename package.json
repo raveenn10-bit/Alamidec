@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "images": "node scripts/resize-images.mjs",
+    "dev": "npm run images && next dev",
+    "build": "npm run images && next build",
     "start": "next start",
     "lint": "next lint"
   },
