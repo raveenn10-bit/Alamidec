@@ -25,6 +25,14 @@ const manrope = localFont({
   display: 'swap',
 });
 
+const sign = localFont({
+  src: './fonts/alami-sign.woff2',
+  weight: '400',
+  variable: '--font-sign',
+  display: 'swap',
+  adjustFontFallback: false,
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app';
 
 const baseMetadata: Metadata = {
@@ -84,7 +92,7 @@ export default async function RootLayout({
   const platform = await getPublicPlatform();
   const { settings: siteSettings } = await getPublicSiteData();
   return (
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${manrope.variable} ${sign.variable}`}>
       <body className="min-h-screen bg-ivory text-espresso antialiased">
         {children}
         {(platform.legalLinks.length > 0 || platform.social.facebook || platform.social.tiktok) && (

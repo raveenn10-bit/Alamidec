@@ -1,5 +1,6 @@
 'use client';
 
+import { withBrand } from '@/components/public/Brand';
 import { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
 
@@ -74,7 +75,7 @@ export default function ChatWidget({ name, planner }: { name: string; planner: b
         <div className="w-[min(92vw,360px)] h-[min(70vh,520px)] rounded-2xl overflow-hidden bg-ivory border border-sand shadow-2xl flex flex-col text-espresso">
           <div className="flex items-center justify-between px-4 py-3 bg-espresso text-ivory">
             <div>
-              <p className="font-editorial text-lg leading-none">{name}</p>
+              <p className="font-editorial text-lg leading-none">{withBrand(name)}</p>
               <p className="text-[10px] uppercase tracking-[0.2em] text-champagne mt-1">AI assistant · host on hand</p>
             </div>
             <button type="button" aria-label="Close chat" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>

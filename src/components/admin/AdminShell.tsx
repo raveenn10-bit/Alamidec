@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLockup, BrandName, withBrand } from '@/components/public/Brand';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -126,7 +127,7 @@ export default function AdminShell() {
   if (loading || !payload) {
     return (
       <div className="min-h-screen bg-[#F4F3EF] flex items-center justify-center text-xs uppercase tracking-[0.26em] text-stone-500">
-        Loading ALAMI Management System...
+        Loading <BrandName villas={false} /> Management System...
       </div>
     );
   }
@@ -141,8 +142,8 @@ export default function AdminShell() {
       {/* Sidebar Desktop */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-espresso text-ivory shrink-0 no-print">
         <div className="p-6 border-b border-ivory/10">
-          <p className="font-editorial text-2xl tracking-[0.22em] text-ivory">ALAMI</p>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-champagne mt-0.5">
+          <BrandLockup className="text-4xl text-ivory" />
+          <p className="text-[10px] uppercase tracking-[0.3em] text-champagne mt-3">
             Villa Management
           </p>
         </div>
@@ -199,7 +200,7 @@ export default function AdminShell() {
           <div className="w-64 bg-espresso text-ivory flex flex-col justify-between p-4">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-ivory/10">
-                <span className="font-editorial text-xl tracking-[0.2em]">ALAMI</span>
+                <BrandLockup className="text-3xl" />
                 <button type="button" onClick={() => setSidebarOpen(false)}>
                   <X className="h-5 w-5" />
                 </button>
@@ -254,7 +255,7 @@ export default function AdminShell() {
             <div>
               <h1 className="text-lg font-semibold text-espresso">{currentTabMeta.label}</h1>
               <p className="text-[11px] text-stone-500">
-                {payload.data.property_settings.brand_name} · Timezone:{' '}
+                {withBrand(payload.data.property_settings.brand_name)} · Timezone:{' '}
                 {payload.data.property_settings.timezone}
               </p>
             </div>

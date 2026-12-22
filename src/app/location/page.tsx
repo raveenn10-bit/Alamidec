@@ -1,3 +1,4 @@
+import { BrandName, withBrand } from '@/components/public/Brand';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Compass, ExternalLink, MapPin } from 'lucide-react';
@@ -39,7 +40,7 @@ export default async function LocationPage() {
               Mihiripenna, Galle
             </h1>
             <p className="mt-3 max-w-2xl text-sm sm:text-base text-sand/90">
-              {content.location_intro}
+              {withBrand(content.location_intro)}
             </p>
           </div>
         </section>
@@ -50,7 +51,7 @@ export default async function LocationPage() {
               <p className="text-[11px] uppercase tracking-[0.3em] text-champagne font-semibold">
                 EXACT ADDRESS
               </p>
-              <h2 className="font-editorial text-4xl text-espresso">Finding ALAMI Villas</h2>
+              <h2 className="font-editorial text-4xl text-espresso">Finding <BrandName /></h2>
               <div className="border-l-2 border-champagne pl-5 space-y-2">
                 <p className="font-semibold text-espresso flex items-start gap-2">
                   <MapPin className="h-4 w-4 text-champagne shrink-0 mt-1" />
@@ -68,7 +69,7 @@ export default async function LocationPage() {
                   coastal rhythm.
                 </p>
                 <p>
-                  From ALAMI Villas, guests enjoy effortless access to southern coastal beaches,
+                  From <BrandName />, guests enjoy effortless access to southern coastal beaches,
                   Galle’s historic district, and tranquil oceanfront dining—returning each evening to
                   complete private-courtyard stillness.
                 </p>

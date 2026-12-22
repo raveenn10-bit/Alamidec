@@ -24,7 +24,7 @@ export default async function HomePage() {
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
     name: settings.brand_name,
-    logo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/brand/alami-logo.webp`,
+    logo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/brand/alami-logo-v2.webp`,
     image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/villa/terrace-pool-view.webp`,
     description: content.seo_description,
     address: {

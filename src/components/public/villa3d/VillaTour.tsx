@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandName } from "../Brand";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -428,7 +429,7 @@ export default function VillaTour({ standalone = false }: { standalone?: boolean
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="eyebrow text-champagne">ALAMI Villas</p>
+                <p className="eyebrow text-champagne"><BrandName /></p>
                 <h3 className="mt-2 font-editorial text-3xl leading-tight">{room.name}</h3>
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close room details" className="rounded-full border border-espresso/15 p-2 hover:border-champagne">

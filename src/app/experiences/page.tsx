@@ -1,3 +1,4 @@
+import { withBrand } from '@/components/public/Brand';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -38,7 +39,7 @@ export default async function ExperiencesPage() {
               Honeymoon &amp; Experiences
             </h1>
             <p className="mt-3 max-w-2xl text-sm sm:text-base text-sand/90">
-              {content.honeymoon_intro}
+              {withBrand(content.honeymoon_intro)}
             </p>
           </div>
         </section>
@@ -72,7 +73,7 @@ export default async function ExperiencesPage() {
                     {exp.subtitle}
                   </p>
                   <h2 className="font-editorial text-4xl text-espresso">{exp.title}</h2>
-                  <p className="text-base leading-relaxed text-espresso/80">{exp.description}</p>
+                  <p className="text-base leading-relaxed text-espresso/80">{withBrand(exp.description)}</p>
                   <div className="pt-2">
                     <Link
                       href="/contact?topic=honeymoon"

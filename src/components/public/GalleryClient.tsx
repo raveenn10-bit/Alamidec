@@ -1,5 +1,6 @@
 'use client';
 
+import { withBrand } from './Brand';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { GalleryAsset } from '@/lib/types';
@@ -97,9 +98,9 @@ export default function GalleryClient({ assets }: { assets: GalleryAsset[] }) {
                   </span>
                 )}
               </div>
-              <p className="font-editorial text-xl text-espresso mt-1">{item.title}</p>
+              <p className="font-editorial text-xl text-espresso mt-1">{withBrand(item.title)}</p>
               {item.caption && (
-                <p className="text-xs text-espresso/70 mt-1 line-clamp-2">{item.caption}</p>
+                <p className="text-xs text-espresso/70 mt-1 line-clamp-2">{withBrand(item.caption)}</p>
               )}
             </div>
           </button>
@@ -176,9 +177,9 @@ export default function GalleryClient({ assets }: { assets: GalleryAsset[] }) {
           </div>
 
           <div className="text-center space-y-1">
-            <p className="font-editorial text-2xl text-ivory">{activePhoto.title}</p>
+            <p className="font-editorial text-2xl text-ivory">{withBrand(activePhoto.title)}</p>
             {activePhoto.caption && (
-              <p className="text-xs text-sand/80 max-w-xl mx-auto">{activePhoto.caption}</p>
+              <p className="text-xs text-sand/80 max-w-xl mx-auto">{withBrand(activePhoto.caption)}</p>
             )}
           </div>
         </div>

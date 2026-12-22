@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLockup } from '@/components/public/Brand';
 import { useEffect, useState } from 'react';
 
 export default function Preloader() {
@@ -32,9 +33,7 @@ export default function Preloader() {
       }`}
     >
       <div className="text-center space-y-3">
-        <p className="font-editorial text-4xl sm:text-5xl tracking-[0.28em] text-ivory">
-          ALAMI
-        </p>
+        <BrandLockup className="text-5xl sm:text-6xl text-ivory" />
         <div className="mx-auto h-px w-16 bg-champagne/80" />
         <p className="text-[10px] uppercase tracking-[0.45em] text-sand/85">
           Mihiripenna · Galle

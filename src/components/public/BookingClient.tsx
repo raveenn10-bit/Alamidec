@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandName, withBrand } from '@/components/public/Brand';
 import { trackConversion } from '@/components/platform/ConsentAnalytics';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -592,7 +593,7 @@ export default function BookingClient({
           <p className="flex items-center gap-1.5 font-semibold text-espresso">
             <Clock className="h-3.5 w-3.5 text-champagne" /> Villa Booking Policy
           </p>
-          <p>{content.booking_policy}</p>
+          <p>{withBrand(content.booking_policy)}</p>
           <label className="flex items-start gap-2.5 pt-2 cursor-pointer">
             <input
               type="checkbox"
@@ -602,7 +603,7 @@ export default function BookingClient({
               required
             />
             <span className="text-espresso">
-              I accept the ALAMI Villas booking and cancellation policies.
+              I accept the <BrandName /> booking and cancellation policies.
             </span>
           </label>
         </div>

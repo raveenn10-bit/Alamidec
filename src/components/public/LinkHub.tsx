@@ -9,7 +9,7 @@ export default function LinkHub({ links, onVisit }: { links: HubLink[]; onVisit?
     <div className="links-in flex w-full max-w-sm flex-col items-center">
       <h1 className="relative">
         <Image
-          src="/images/brand/alami-logo.webp"
+          src="/images/brand/alami-logo-v2.webp"
           alt="ALAMI Villas"
           width={150}
           height={150}

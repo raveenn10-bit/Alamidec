@@ -96,7 +96,7 @@ export default function SiteHeader({
           >
             <span className="flex items-center gap-3">
               <Image
-                src="/images/brand/alami-logo.webp"
+                src="/images/brand/alami-logo-v2.webp"
                 alt={brandName}
                 width={56}
                 height={56}
@@ -162,7 +162,7 @@ export default function SiteHeader({
         >
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
-              <Image src="/images/brand/alami-logo.webp" alt="ALAMI Villas" width={52} height={52} className="h-[52px] w-[52px] rounded-full" />
+              <Image src="/images/brand/alami-logo-v2.webp" alt="ALAMI Villas" width={52} height={52} className="h-[52px] w-[52px] rounded-full" />
               <span className="text-[9px] uppercase tracking-[0.4em] text-sand/80">
                 Mihiripenna · Galle
               </span>

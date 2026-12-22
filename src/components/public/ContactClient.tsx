@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandName, withBrand } from '@/components/public/Brand';
 import { trackConversion } from '@/components/platform/ConsentAnalytics';
 import InstagramIcon from './InstagramIcon';
 
@@ -139,7 +140,7 @@ export default function ContactClient({
               <CheckCircle2 className="h-10 w-10 text-champagne mx-auto" />
               <h3 className="font-editorial text-3xl text-espresso">Inquiry Sent</h3>
               <p className="text-sm text-espresso/80 max-w-md mx-auto">
-                Thank you for reaching out to ALAMI Villas. Our team has received your message and
+                Thank you for reaching out to <BrandName />. Our team has received your message and
                 will reply shortly.
               </p>
               <button
@@ -255,13 +256,13 @@ export default function ContactClient({
           {filteredFaqs.map((faq) => (
             <details key={faq.id} className="group py-5">
               <summary className="flex cursor-pointer items-center justify-between gap-4 font-editorial text-2xl text-espresso list-none">
-                <span>{faq.question}</span>
+                <span>{withBrand(faq.question)}</span>
                 <span className="text-champagne text-xl group-open:rotate-45 transition-transform">
                   +
                 </span>
               </summary>
               <p className="mt-3 text-sm sm:text-base leading-relaxed text-espresso/80 max-w-3xl">
-                {faq.answer}
+                {withBrand(faq.answer)}
               </p>
             </details>
           ))}
@@ -275,11 +276,11 @@ export default function ContactClient({
       <section id="policies" className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-sand pt-14">
         <div className="border border-sand bg-ivory-dark/50 p-6 space-y-2.5">
           <h3 className="font-editorial text-2xl text-espresso">Booking Policy</h3>
-          <p className="text-sm leading-relaxed text-espresso/80">{content.booking_policy}</p>
+          <p className="text-sm leading-relaxed text-espresso/80">{withBrand(content.booking_policy)}</p>
         </div>
         <div className="border border-sand bg-ivory-dark/50 p-6 space-y-2.5">
           <h3 className="font-editorial text-2xl text-espresso">Cancellation Policy</h3>
-          <p className="text-sm leading-relaxed text-espresso/80">{content.cancellation_policy}</p>
+          <p className="text-sm leading-relaxed text-espresso/80">{withBrand(content.cancellation_policy)}</p>
         </div>
       </section>
     </div>

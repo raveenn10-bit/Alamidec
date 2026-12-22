@@ -403,7 +403,7 @@ export function defaultDocs(): PlatformDocs {
     brand: {
       tagline: 'Where Love Meets Paradise.',
       description: '',
-      logo_url: '/images/brand/alami-logo.webp',
+      logo_url: '/images/brand/alami-logo-v2.webp',
       logo_alt_url: '',
       favicon_url: '',
       color_primary: '#3B2F2A',

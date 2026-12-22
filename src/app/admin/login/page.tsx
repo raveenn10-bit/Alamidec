@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLockup } from '@/components/public/Brand';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -56,10 +57,10 @@ export default function AdminLoginPage() {
       <div className="flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-sm space-y-8">
           <div className="text-center space-y-3">
-            <Image src="/images/brand/alami-logo.webp" alt="ALAMI Villas" width={72} height={72} className="mx-auto h-18 w-18 rounded-full" />
+            <Image src="/images/brand/alami-logo-v2.webp" alt="ALAMI Villas" width={72} height={72} className="mx-auto h-18 w-18 rounded-full" />
             <div>
-              <h1 className="font-editorial text-4xl tracking-[0.18em]">ALAMI</h1>
-              <p className="text-[11px] uppercase tracking-[0.3em] text-espresso/60 mt-1">Admin sign in</p>
+              <h1><BrandLockup className="text-5xl" /></h1>
+              <p className="text-[11px] uppercase tracking-[0.3em] text-espresso/60 mt-4">Admin sign in</p>
             </div>
           </div>
 

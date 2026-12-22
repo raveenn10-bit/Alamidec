@@ -1,3 +1,4 @@
+import { BrandLockup, withBrand } from '@/components/public/Brand';
 import Link from 'next/link';
 import Image from 'next/image';
 import InstagramIcon from './InstagramIcon';
@@ -15,9 +16,9 @@ export default function SiteFooter({ settings, content }: SiteFooterProps) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 pb-16 border-b border-ivory/10">
           <div className="lg:col-span-5 space-y-5">
-            <Image src="/images/brand/alami-logo.webp" alt={settings.brand_name} width={96} height={96} className="h-24 w-24 rounded-full" />
+            <Image src="/images/brand/alami-logo-v2.webp" alt={settings.brand_name} width={96} height={96} className="h-24 w-24 rounded-full" />
             <h2 className="font-editorial text-3xl sm:text-4xl font-normal leading-snug text-ivory">
-              {content.footer_tagline}
+              {withBrand(content.footer_tagline)}
             </h2>
             <p className="text-sm leading-relaxed text-sand/85 max-w-md">
               A private two-bedroom honeymoon villa on Sri Lanka’s southern coast, designed for
@@ -114,16 +115,14 @@ export default function SiteFooter({ settings, content }: SiteFooterProps) {
 
         {/* Large Editorial Brand Wordmark */}
         <div className="py-10 text-center overflow-hidden">
-          <p className="font-editorial text-[14vw] sm:text-[11vw] lg:text-[136px] leading-none tracking-[0.14em] text-ivory/95 select-none">
-            ALAMI
-          </p>
-          <p className="mt-2 text-[10px] uppercase tracking-[0.55em] text-champagne/90">
+          <BrandLockup className="text-[19vw] sm:text-[14vw] lg:text-[170px] text-ivory/95 select-none" />
+          <p className="mt-8 text-[10px] uppercase tracking-[0.55em] text-champagne/90">
             Mihiripenna · Galle · Sri Lanka
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-ivory/10 pt-6 text-xs text-sand/65">
-          <p>© {new Date().getFullYear()} {settings.brand_name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {withBrand(settings.brand_name)}. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link href="/contact#policies" className="hover:text-ivory transition">
               Booking &amp; Cancellation Policy

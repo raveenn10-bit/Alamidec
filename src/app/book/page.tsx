@@ -1,3 +1,4 @@
+import { BrandName } from '@/components/public/Brand';
 import type { Metadata } from 'next';
 import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
@@ -39,7 +40,7 @@ export default async function BookPage({
               Reserve Your Escape
             </h1>
             <p className="text-sm sm:text-base text-espresso/80 leading-relaxed">
-              Select your check-in and check-out dates below. ALAMI Villas is booked exclusively for
+              Select your check-in and check-out dates below. <BrandName /> is booked exclusively for
               one party at a time (up to {settings.max_guests} guests).
             </p>
           </div>

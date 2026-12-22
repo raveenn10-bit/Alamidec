@@ -1,3 +1,4 @@
+import { BrandName } from '@/components/public/Brand';
 import type { Metadata } from 'next';
 import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
@@ -36,7 +37,7 @@ export default async function GalleryPage() {
             </h1>
             <p className="text-sm sm:text-base text-espresso/80 leading-relaxed">
               Explore the private courtyard pool, hand-trowelled microcement interiors, teak suites,
-              and coastal atmosphere of ALAMI Villas.
+              and coastal atmosphere of <BrandName />.
             </p>
           </div>
 

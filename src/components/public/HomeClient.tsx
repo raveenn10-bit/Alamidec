@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandName, withBrand } from '@/components/public/Brand';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, X } from 'lucide-react';
@@ -54,7 +55,7 @@ function Chapter({ n, label, light = false }: { n: string; label: string; light?
     <p className={`eyebrow flex items-center gap-4 ${light ? 'text-champagne' : 'text-olive'}`} data-reveal>
       <span className="font-editorial text-base italic tracking-normal normal-case">{n}</span>
       <span className={`h-px w-10 ${light ? 'bg-champagne/60' : 'bg-olive/40'}`} />
-      {label}
+      <span>{withBrand(label)}</span>
     </p>
   );
 }
@@ -136,7 +137,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                     <SplitText text={content.hero_headline} />
                   </h1>
                   <p data-hero-fade className="mt-6 max-w-md text-[15px] font-light leading-relaxed text-ivory/85 sm:text-base">
-                    {content.hero_supporting}
+                    {withBrand(content.hero_supporting)}
                   </p>
                   <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-5">
                     <Link
@@ -169,7 +170,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
             <div
               data-hero-mark
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-[22%] z-0 overflow-hidden text-center font-editorial text-[26vw] font-light leading-none tracking-[0.06em] text-ivory/[0.09] md:top-[14%] md:text-[19vw]"
+              className="pointer-events-none absolute inset-x-0 top-[22%] z-0 overflow-hidden text-center brand text-[24vw] leading-none text-ivory/[0.09] md:top-[14%] md:text-[20vw]"
             >
               {Array.from(brand.toUpperCase()).map((c, i) => (
                 <span key={i} className="char inline-block">
@@ -194,7 +195,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                 </h2>
                 <div className="mt-10 grid gap-8 sm:grid-cols-2 sm:gap-12">
                   <p data-reveal className="text-[15px] leading-[1.85] text-espresso/75 first-letter:float-left first-letter:mr-3 first-letter:font-editorial first-letter:text-6xl first-letter:leading-[0.8] first-letter:text-champagne">
-                    {content.about_body}
+                    {withBrand(content.about_body)}
                   </p>
                   <ul data-reveal className="space-y-0 border-t border-espresso/15 text-sm">
                     {facts.map((f) => (
@@ -239,7 +240,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                     </em>
                   </h2>
                   <p data-reveal className="mt-8 max-w-md text-[15px] leading-[1.85] text-espresso/75">
-                    {content.villa_overview}
+                    {withBrand(content.villa_overview)}
                   </p>
                   {verifiedAmenities.length > 0 && (
                     <ol data-reveal className="mt-10 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
@@ -320,7 +321,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
             </div>
             <div className="mx-auto mt-20 grid max-w-[1200px] items-center gap-14 px-5 sm:px-10 lg:grid-cols-2">
               <p data-reveal className="font-editorial text-[1.9rem] italic leading-[1.3] text-sand sm:text-[2.4rem]">
-                {content.honeymoon_intro}
+                {withBrand(content.honeymoon_intro)}
               </p>
               <div className="relative">
                 <div data-arch className="arch relative mx-auto aspect-[3/4] w-[78%] sm:w-[62%]">
@@ -379,7 +380,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                           <SplitText text={exp.title} />
                         </h3>
                         <p data-reveal className="mt-5 max-w-md text-[15px] leading-[1.85] text-espresso/70">
-                          {exp.description}
+                          {withBrand(exp.description)}
                         </p>
                       </div>
                     </article>
@@ -431,7 +432,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                         </div>
                         <p className="mt-4 flex gap-3 text-xs text-sand/80">
                           <span className="font-editorial italic text-champagne">{String(i + 1).padStart(2, '0')}</span>
-                          {g.title}
+                          {withBrand(g.title)}
                         </p>
                       </button>
                     </li>
@@ -456,7 +457,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                   </h2>
                 </div>
                 <div className="space-y-6 lg:col-span-5 lg:col-start-8 lg:pt-24">
-                  <p data-reveal className="text-[15px] leading-[1.85] text-espresso/75">{content.location_intro}</p>
+                  <p data-reveal className="text-[15px] leading-[1.85] text-espresso/75">{withBrand(content.location_intro)}</p>
                   <p data-reveal className="flex items-start gap-3 text-sm text-espresso/80">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
                     {settings.address}
@@ -481,7 +482,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
                   <Photo src="/images/villa/entrance-signage.webp" alt="ALAMI Villas entrance and sign in Mihiripenna" sizes="100vw" className="object-cover object-[50%_40%]" />
                 </div>
               </div>
-              <p className="mt-4 text-right text-[11px] text-espresso/45">The ALAMI Villas entrance, Dahmruwan Mawatha</p>
+              <p className="mt-4 text-right text-[11px] text-espresso/45">The <BrandName /> entrance, Dahmruwan Mawatha</p>
             </div>
           </section>
 
@@ -522,7 +523,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
             <Curve fill={OLIVE} />
             <div className="mx-auto max-w-[1400px] px-5 text-center sm:px-10">
               <p data-reveal className="eyebrow text-champagne">Until we meet</p>
-              <p data-spacing aria-hidden="true" className="mt-6 font-editorial text-[22vw] font-light leading-none text-ivory/90 sm:text-[17vw]">
+              <p data-spacing aria-hidden="true" className="brand mt-6 text-[16vw] leading-none text-ivory/90 sm:text-[15vw]">
                 {brand.toUpperCase()}
               </p>
               <a
@@ -554,7 +555,7 @@ export default function HomeClient({ settings, content, amenities, experiences, 
           <div className="relative h-[78vh] w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
             <Photo src={galleryItems[lightbox].image_url} alt={galleryItems[lightbox].alt_text || galleryItems[lightbox].title} sizes="100vw" className="object-contain" />
           </div>
-          <p className="absolute bottom-6 left-0 right-0 text-center text-sm text-sand">{galleryItems[lightbox].title}</p>
+          <p className="absolute bottom-6 left-0 right-0 text-center text-sm text-sand">{withBrand(galleryItems[lightbox].title)}</p>
           <button type="button" onClick={closeLightbox} aria-label="Close" className="absolute right-4 top-4 rounded-full border border-ivory/30 p-3 text-ivory hover:text-champagne">
             <X className="h-5 w-5" />
           </button>

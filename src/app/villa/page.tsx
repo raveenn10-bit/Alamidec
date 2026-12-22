@@ -1,3 +1,4 @@
+import { BrandName, withBrand } from '@/components/public/Brand';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Bath, BedDouble, Check, Clock, Users } from 'lucide-react';
@@ -40,7 +41,7 @@ export default async function VillaPage() {
               The Villa
             </h1>
             <p className="mt-3 max-w-2xl text-sm sm:text-base text-sand/90">
-              {content.villa_overview}
+              {withBrand(content.villa_overview)}
             </p>
           </div>
         </section>
@@ -101,13 +102,13 @@ export default async function VillaPage() {
                 </h2>
                 <div className="space-y-4 text-sm sm:text-base leading-relaxed text-espresso/80">
                   <p>
-                    <strong className="text-espresso">Bedroom One:</strong> {content.bedroom_one_desc}
+                    <strong className="text-espresso">Bedroom One:</strong> {withBrand(content.bedroom_one_desc)}
                   </p>
                   <p>
-                    <strong className="text-espresso">Bedroom Two:</strong> {content.bedroom_two_desc}
+                    <strong className="text-espresso">Bedroom Two:</strong> {withBrand(content.bedroom_two_desc)}
                   </p>
                   <p>
-                    <strong className="text-espresso">Bathrooms:</strong> {content.bathroom_desc}
+                    <strong className="text-espresso">Bathrooms:</strong> {withBrand(content.bathroom_desc)}
                   </p>
                 </div>
               </div>
@@ -181,7 +182,7 @@ export default async function VillaPage() {
                     <Check className="h-4 w-4 text-champagne" />
                   </div>
                   <h3 className="font-editorial text-2xl text-ivory">{am.title}</h3>
-                  <p className="text-sm text-sand/85 leading-relaxed">{am.description}</p>
+                  <p className="text-sm text-sand/85 leading-relaxed">{withBrand(am.description)}</p>
                 </div>
               ))}
             </div>
@@ -189,7 +190,7 @@ export default async function VillaPage() {
             <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-ivory/15 pt-10">
               <div>
                 <p className="font-editorial text-3xl text-ivory">
-                  Ready to reserve ALAMI Villas?
+                  Ready to reserve <BrandName />?
                 </p>
                 <p className="text-sm text-sand/80 mt-1">
                   Exclusive private-use booking for up to {settings.max_guests} guests.
