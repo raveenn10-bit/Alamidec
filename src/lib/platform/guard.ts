@@ -3,11 +3,11 @@ import { getAdminSession, type AdminSessionPayload } from '../auth';
 import { MANAGER_WRITE_DOCS, RESTRICTED_DOCS, type DocKey } from './schema';
 
 export function canRead(role: string, key: DocKey): boolean {
-  if (RESTRICTED_DOCS.includes(key)) return role === 'owner' || role === 'developer';
+  if (RESTRICTED_DOCS.includes(key)) return false; // internal records, not exposed in the client's admin
   return true;
 }
 export function canWrite(role: string, key: DocKey): boolean {
-  if (RESTRICTED_DOCS.includes(key)) return role === 'owner' || role === 'developer';
+  if (RESTRICTED_DOCS.includes(key)) return false; // internal records, not exposed in the client's admin
   if (MANAGER_WRITE_DOCS.includes(key)) return role !== 'staff';
   return true;
 }

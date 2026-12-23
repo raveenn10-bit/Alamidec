@@ -7,7 +7,6 @@ import Link from 'next/link';
 import {
   BarChart3,
   Bot,
-  Briefcase,
   Calendar,
   ClipboardCheck,
   FileText,
@@ -43,7 +42,7 @@ import InboxTab from './platform/InboxTab';
 import MarketingSeoTab from './platform/MarketingSeoTab';
 import IntegrationsTab from './platform/IntegrationsTab';
 import PagesBrandTab from './platform/PagesBrandTab';
-import { ChecklistTab, ProjectTab } from './platform/ChecklistProjectTabs';
+import { ChecklistTab } from './platform/ChecklistTab';
 import { ExtrasTab, PrivacyTab } from './platform/ExtrasPrivacyTabs';
 import { Toaster } from './platform/ui';
 
@@ -67,7 +66,6 @@ const TABS = [
   { id: 'extras', label: 'Phase 2 Features', icon: FlaskConical },
   { id: 'privacy', label: 'Privacy & Consent', icon: ShieldCheck },
   { id: 'settings', label: 'Settings & Security', icon: Settings },
-  { id: 'project', label: 'Project (Harsh Apex)', icon: Briefcase, restricted: true },
 ];
 
 interface DashboardPayload {
@@ -133,7 +131,7 @@ export default function AdminShell() {
   }
 
   const role = payload.session.role;
-  const visibleTabs = TABS.filter((t) => !('restricted' in t) || role === 'owner' || role === 'developer');
+  const visibleTabs = TABS;
   const currentTabMeta = visibleTabs.find((t) => t.id === activeTab) || visibleTabs[0];
 
   return (
@@ -341,7 +339,6 @@ export default function AdminShell() {
           {activeTab === 'checklist' && <ChecklistTab role={role} />}
           {activeTab === 'extras' && <ExtrasTab role={role} />}
           {activeTab === 'privacy' && <PrivacyTab role={role} />}
-          {activeTab === 'project' && (role === 'owner' || role === 'developer') && <ProjectTab />}
           {activeTab === 'settings' && (
             <SettingsTab
               settings={payload.data.property_settings}
