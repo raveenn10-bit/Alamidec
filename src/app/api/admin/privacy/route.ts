@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getFullDatabase, getSupabaseAdmin, isSupabaseConfigured, mutateLocalDb } from '@/lib/db/store';
+import { getFullDatabase, mutateLocalDb } from '@/lib/db/store';
 import { getDoc, updateDoc } from '@/lib/platform/store';
 import { requireAdmin, sameOrigin } from '@/lib/platform/guard';
 import { audit } from '@/lib/platform/audit';
@@ -35,18 +35,12 @@ export async function DELETE(req: NextRequest) {
   if (!email.includes('@')) return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
   // Bookings and payments are kept for accounting; personal fields are anonymised.
   const anon = { guest_name: 'Erased guest', guest_email: `erased-${Date.now()}@invalid`, guest_phone: '', guest_country: '', special_requests: '' };
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdmin()!;
-    await sb.from('bookings').update(anon).ilike('guest_email', email);
-    await sb.from('inquiries').delete().ilike('guest_email', email);
-    await sb.from('guests').delete().ilike('email', email);
-  } else {
-    await mutateLocalDb(session.email, 'guest_data_erased', 'privacy', (db) => {
-      db.bookings.forEach((b) => { if (b.guest_email.toLowerCase() === email) Object.assign(b, anon); });
-      db.inquiries = db.inquiries.filter((i) => i.guest_email.toLowerCase() !== email);
-      db.guests = db.guests.filter((g) => g.email.toLowerCase() !== email);
-    });
-  }
+  await mutateLocalDb(session.email, 'guest_data_erased', 'privacy', (db) => {
+    db.bookings.forEach((b) => { if (b.guest_email.toLowerCase() === email) Object.assign(b, anon); });
+    db.inquiries = db.inquiries.filter((i) => i.guest_email.toLowerCase() !== email);
+    db.notification_logs = db.notification_logs.filter((n) => n.recipient.toLowerCase() !== email);
+    db.guests = db.guests.filter((g) => g.email.toLowerCase() !== email);
+  });
   await updateDoc('conversations', (list) => {
     for (let i = list.length - 1; i >= 0; i -= 1) if (list[i].guest_contact.toLowerCase() === email) list.splice(i, 1);
   });

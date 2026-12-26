@@ -5,7 +5,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { getPublicSiteData } from '@/lib/db/store';
 import SiteHeader from '@/components/public/SiteHeader';
 import SiteFooter from '@/components/public/SiteFooter';
-import { withSeo } from '@/lib/platform/public';
+import { getPublicExtras, withSeo } from '@/lib/platform/public';
 
 // Pre-rendered and refreshed every 5 minutes (admin saves refresh it instantly)
 export const revalidate = 300;
@@ -18,6 +18,7 @@ const baseMetadata: Metadata = {
 
 export default async function ExperiencesPage() {
   const { settings, content, experiences } = await getPublicSiteData();
+  const extras = await getPublicExtras();
 
   return (
     <>
@@ -88,6 +89,27 @@ export default async function ExperiencesPage() {
             ))}
           </div>
         </section>
+
+        {extras.length > 0 && (
+          <section className="border-t border-sand/70 py-20 sm:py-24">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+              <h2 className="font-editorial text-4xl text-espresso sm:text-5xl">Extras for your stay</h2>
+              <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {extras.map((u) => (
+                  <article key={u.id} className="space-y-3">
+                    {/^(\/|https:\/\/)/.test(u.image_url) && <img src={u.image_url} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[22px] object-cover" />}
+                    <h3 className="font-editorial text-2xl text-espresso">{u.title}</h3>
+                    {u.description && <p className="text-sm leading-relaxed text-espresso/80">{withBrand(u.description)}</p>}
+                    <p className="text-sm font-semibold text-espresso">{u.price ? `${u.currency} ${u.price.toLocaleString('en-US')}` : 'Price on request'}</p>
+                    <p className="text-xs leading-relaxed text-espresso/65">
+                      {[u.availability, `up to ${u.max_capacity} guests`, u.advance_notice_hours ? `book ${u.advance_notice_hours} hours ahead` : ''].filter(Boolean).join(' · ')}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="py-16 bg-sand/35 border-t border-sand/70 text-center">
           <div className="mx-auto max-w-2xl px-5 sm:px-8 space-y-5">

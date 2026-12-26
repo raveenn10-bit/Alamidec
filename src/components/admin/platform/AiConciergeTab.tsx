@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { CHANNELS, KB_CATEGORIES, defaultDocs, type AiSettings, type KbEntry } from '@/lib/platform/schema';
-import { Badge, Btn, Card, Empty, Field, Loading, Select, SubTabs, Toggle, confirmAction, toast, uid, usePlatformDocs } from './ui';
+import { Badge, Btn, Card, Empty, Field, ListField, Loading, Select, SubTabs, Toggle, confirmAction, toast, uid, usePlatformDocs } from './ui';
 
 type Sub = 'settings' | 'knowledge' | 'channels' | 'playground';
 
@@ -49,14 +49,14 @@ export default function AiConciergeTab({ role }: { role: string }) {
             <Btn kind="danger" onClick={() => { if (confirmAction('Reset AI settings to defaults? Knowledge base is kept.')) save('ai_settings', defaultDocs().ai_settings); }}>Reset</Btn>
             <Btn onClick={() => save('ai_settings', s)}>Save settings</Btn>
           </>}>
-          <Toggle label="Enable AI concierge" checked={s.enabled} onChange={(v) => set({ enabled: v })} hint="When off, messages are still stored in the Inbox for staff replies." />
+          <Toggle label="Enable AI concierge" checked={s.enabled} onChange={(v) => set({ enabled: v })} hint="When off, the website chat is hidden. WhatsApp, Instagram and Messenger messages still arrive in the Inbox for staff." />
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Provider" value={s.provider} options={[{ value: 'gemini', label: 'Google Gemini' }]} onChange={(v) => set({ provider: v })} />
             <Field label="Model" value={s.model} onChange={(v) => set({ model: v })} hint="e.g. gemini-2.5-flash (fast, low cost) or gemini-2.5-pro" />
             <Field label="Assistant name" value={s.assistant_name} onChange={(v) => set({ assistant_name: v })} />
             <Field label="Brand personality" value={s.personality} onChange={(v) => set({ personality: v })} />
             <Field label="Response tone" value={s.tone} onChange={(v) => set({ tone: v })} />
-            <Field label="Supported languages (comma separated)" value={s.languages.join(', ')} onChange={(v) => set({ languages: v.split(',').map((x) => x.trim()).filter(Boolean) })} />
+            <ListField label="Supported languages (comma separated)" items={s.languages} onChange={(v) => set({ languages: v })} />
             <Field label="Business hours start" type="time" value={s.business_hours_start} onChange={(v) => set({ business_hours_start: v })} />
             <Field label="Business hours end" type="time" value={s.business_hours_end} onChange={(v) => set({ business_hours_end: v })} />
             <Select label="Night-time behaviour" value={s.night_mode} options={[{ value: 'ai_full', label: 'AI answers normally' }, { value: 'ai_with_followup', label: 'AI answers + host follows up in the morning' }, { value: 'off', label: 'AI silent at night (store for staff)' }]} onChange={(v) => set({ night_mode: v })} />
@@ -65,7 +65,7 @@ export default function AiConciergeTab({ role }: { role: string }) {
             <Field label="Daily message limit" type="number" value={s.daily_message_limit} onChange={(v) => set({ daily_message_limit: Math.max(0, Number(v) || 0) })} />
             <Field label="Monthly spending limit (USD, estimate)" type="number" value={s.monthly_budget_usd} onChange={(v) => set({ monthly_budget_usd: Math.max(0, Number(v) || 0) })} hint="AI stops and hands over to staff when reached. Also set a hard quota in Google Cloud." />
           </div>
-          <Field label="Escalation keywords (comma separated)" value={s.escalation_keywords.join(', ')} onChange={(v) => set({ escalation_keywords: v.split(',').map((x) => x.trim()).filter(Boolean) })} hint="Messages containing these go to a human and pause AI for that conversation (refunds, complaints, disputes, discounts…)." />
+          <ListField label="Escalation keywords (comma separated)" items={s.escalation_keywords} onChange={(v) => set({ escalation_keywords: v })} hint="Messages containing these go to a human and pause AI for that conversation (refunds, complaints, disputes, discounts…)." />
           <Field label="System instructions" textarea rows={6} value={s.system_instructions} onChange={(v) => set({ system_instructions: v })} />
         </Card>
       )}
@@ -73,7 +73,7 @@ export default function AiConciergeTab({ role }: { role: string }) {
       {sub === 'channels' && (
         <Card title="Communication channels" subtitle="Enable each channel independently. A channel also needs its credentials (see Integrations)." actions={!readOnly && <Btn onClick={() => save('ai_settings', s)}>Save channels</Btn>}>
           <div className="space-y-4">
-            {CHANNELS.map((c) => (
+            {CHANNELS.filter((c) => ['web', 'whatsapp', 'instagram', 'messenger'].includes(c.id)).map((c) => (
               <Toggle key={c.id} label={c.label} hint={c.note} checked={s.channels[c.id]} onChange={(v) => set({ channels: { ...s.channels, [c.id]: v } })} />
             ))}
           </div>

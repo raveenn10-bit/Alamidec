@@ -10,9 +10,9 @@ const config: Config = {
     extend: {
       colors: {
         ivory: '#F5EFE5',
-        champagne: '#B99A65',
+        champagne: 'rgb(var(--c-champagne, 185 154 101) / <alpha-value>)',
         olive: '#253B30',
-        espresso: '#201D19',
+        espresso: 'rgb(var(--c-espresso, 32 29 25) / <alpha-value>)',
         sand: '#D8C4AC',
         'ivory-dark': '#EAE1D3',
         'espresso-soft': '#2E2A24',

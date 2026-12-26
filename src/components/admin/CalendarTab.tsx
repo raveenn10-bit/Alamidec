@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lock, Trash2 } from 'lucide-react';
 import { addDays, getColomboToday } from '@/lib/dates';
 import type { AvailabilityBlock, Booking } from '@/lib/types';
+import { confirmAction, send, toast } from './platform/ui';
 
 export default function CalendarTab({
   bookings,
@@ -72,17 +73,20 @@ export default function CalendarTab({
         setError(data.error || 'Could not block dates.');
         return;
       }
+      toast('Dates blocked');
       await onRefresh();
+    } catch {
+      setError('No connection. Nothing was saved.');
     } finally {
       setBusy(false);
     }
   }
 
   async function handleUnblock(id: string) {
+    if (!confirmAction('Open these dates again for booking?')) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/blocks?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-      await onRefresh();
+      if (await send(`/api/admin/blocks?id=${encodeURIComponent(id)}`, 'DELETE', undefined, 'Dates opened')) await onRefresh();
     } finally {
       setBusy(false);
     }
@@ -262,6 +266,8 @@ export default function CalendarTab({
           </button>
         </form>
 
+        <ChannelSync onRefresh={onRefresh} />
+
         <div className="bg-white border border-stone-200 p-5 space-y-3">
           <h3 className="text-sm font-semibold text-espresso">Active Date Blocks</h3>
           <div className="divide-y divide-stone-100 text-xs">
@@ -275,14 +281,19 @@ export default function CalendarTab({
                     {bl.reason} · {bl.source}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleUnblock(bl.id)}
-                  title="Unblock dates"
-                  className="p-1.5 text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {bl.external ? (
+                  <span className="text-stone-400 text-[11px]">synced</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleUnblock(bl.id)}
+                    title="Unblock dates"
+                    aria-label={`Unblock ${bl.start_date}`}
+                    className="p-1.5 text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             ))}
             {blocks.length === 0 && (
@@ -291,6 +302,47 @@ export default function CalendarTab({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+type SyncStatus = Record<string, { at: string; ok: boolean; message: string }>;
+
+/** Two-way calendar link with Airbnb and Booking.com. */
+function ChannelSync({ onRefresh }: { onRefresh: () => Promise<void> }) {
+  const [data, setData] = useState<{ feed_path: string; status: SyncStatus } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const r = await fetch('/api/admin/calendar', { cache: 'no-store' }).catch(() => null);
+    if (r?.ok) setData(await r.json());
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function sync() {
+    setBusy(true);
+    const r = await send<{ status: SyncStatus }>('/api/admin/calendar', 'POST', {});
+    setBusy(false);
+    if (!r) return;
+    const bad = Object.entries(r.status).filter(([, v]) => !v.ok);
+    if (bad.length) toast(bad.map(([k, v]) => `${k}: ${v.message}`).join(' · '), 'error');
+    else toast(Object.keys(r.status).length ? 'Calendars synced' : 'No Airbnb or Booking.com link saved yet (Settings & Security).');
+    await Promise.all([load(), onRefresh()]);
+  }
+
+  const link = data ? `${window.location.origin}${data.feed_path}` : '';
+  return (
+    <div className="bg-white border border-stone-200 p-5 space-y-3 text-xs">
+      <h3 className="text-sm font-semibold text-espresso">Airbnb &amp; Booking.com calendars</h3>
+      {data && Object.entries(data.status).map(([k, v]) => (
+        <p key={k} className={v.ok ? 'text-emerald-800' : 'text-red-700'}>{k}: {v.message} · {new Date(v.at).toLocaleString()}</p>
+      ))}
+      {data && Object.keys(data.status).length === 0 && <p className="text-stone-500">Paste the Airbnb / Booking.com calendar links in Settings &amp; Security to bring their dates here.</p>}
+      <button type="button" onClick={sync} disabled={busy} className="w-full border border-stone-300 py-2 uppercase tracking-wider hover:border-espresso disabled:opacity-50">{busy ? 'Syncing…' : 'Sync now'}</button>
+      <label className="block space-y-1">
+        <span>Villa calendar link (paste into Airbnb and Booking.com)</span>
+        <input readOnly value={link} onFocus={(e) => e.target.select()} className="w-full border border-stone-300 px-3 py-2 bg-stone-50" />
+      </label>
+      <p className="text-stone-500">Airbnb and Booking.com re-read this link only every few hours, so confirm bookings promptly.</p>
     </div>
   );
 }

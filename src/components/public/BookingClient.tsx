@@ -1,5 +1,6 @@
 'use client';
 
+import { time12 } from '@/lib/dates';
 import { BrandName, withBrand } from '@/components/public/Brand';
 import { trackConversion } from '@/components/platform/ConsentAnalytics';
 import { useEffect, useMemo, useState } from 'react';
@@ -224,13 +225,13 @@ export default function BookingClient({
           <div className="flex justify-between">
             <span className="text-espresso/70">Check-in</span>
             <span className="font-medium text-espresso">
-              {confirmedBooking.checkin_date} · 2:00 PM
+              {confirmedBooking.checkin_date} · {time12(settings.checkin_time)}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-espresso/70">Check-out</span>
             <span className="font-medium text-espresso">
-              {confirmedBooking.checkout_date} · 11:00 AM
+              {confirmedBooking.checkout_date} · {time12(settings.checkout_time)}
             </span>
           </div>
           <div className="flex justify-between">
@@ -406,7 +407,7 @@ export default function BookingClient({
             </div>
             <div className="flex justify-between">
               <span className="text-sand/80">Check-in / Check-out</span>
-              <span>2:00 PM / 11:00 AM</span>
+              <span>{time12(settings.checkin_time)} / {time12(settings.checkout_time)}</span>
             </div>
           </div>
 

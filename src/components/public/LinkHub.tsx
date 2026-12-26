@@ -1,21 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandLogo from './BrandLogo';
 import type { HubLink } from '@/lib/links';
 
 export default function LinkHub({ links, onVisit }: { links: HubLink[]; onVisit?: () => void }) {
   return (
     <div className="links-in flex w-full max-w-sm flex-col items-center">
       <h1 className="relative">
-        <Image
-          src="/images/brand/alami-logo-v2.webp"
-          alt="ALAMI Villas"
-          width={150}
-          height={150}
-          priority
-          className="h-[150px] w-[150px] drop-shadow-[0_18px_30px_rgba(32,29,25,0.3)]"
-        />
+        <BrandLogo size={150} alt="ALAMI Villas" priority className="h-[150px] w-[150px] drop-shadow-[0_18px_30px_rgba(32,29,25,0.3)]" />
       </h1>
       <p className="mt-5 pl-[0.42em] text-[10px] font-semibold uppercase tracking-[0.42em] text-espresso/70">Mihiripenna</p>
 

@@ -2,13 +2,13 @@ import { revalidatePath } from 'next/cache';
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { getSupabaseAdmin, isSupabaseConfigured, mutateLocalDb } from '@/lib/db/store';
+import { mutateLocalDb } from '@/lib/db/store';
 import type { Amenity, Experience } from '@/lib/types';
 
 export async function PATCH(req: NextRequest) {
-  revalidatePath('/', 'layout');
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (session.role === 'staff') return NextResponse.json({ error: 'Your role cannot change this. Ask the owner or a manager.' }, { status: 403 });
 
   try {
     const body = await req.json();
@@ -16,21 +16,11 @@ export async function PATCH(req: NextRequest) {
 
     if (body.section === 'website_content' && body.content) {
       const payload = { ...body.content, id: 1, updated_at: now };
-      if (isSupabaseConfigured()) {
-        const sb = getSupabaseAdmin()!;
-        const { data, error } = await sb
-          .from('website_content')
-          .update(payload)
-          .eq('id', 1)
-          .select('*')
-          .single();
-        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ content: data });
-      }
       const content = await mutateLocalDb(session.email, 'content_updated', 'website_content', (db) => {
         db.website_content = { ...db.website_content, ...payload };
         return db.website_content;
       });
+      revalidatePath('/', 'layout');
       return NextResponse.json({ content });
     }
 
@@ -41,14 +31,10 @@ export async function PATCH(req: NextRequest) {
         sort_order: idx + 1,
         created_at: a.created_at || now,
       }));
-      if (isSupabaseConfigured()) {
-        const sb = getSupabaseAdmin()!;
-        await sb.from('amenities').upsert(list);
-        return NextResponse.json({ amenities: list });
-      }
       await mutateLocalDb(session.email, 'amenities_updated', 'amenities', (db) => {
         db.amenities = list;
       });
+      revalidatePath('/', 'layout');
       return NextResponse.json({ amenities: list });
     }
 
@@ -59,14 +45,10 @@ export async function PATCH(req: NextRequest) {
         sort_order: idx + 1,
         created_at: e.created_at || now,
       }));
-      if (isSupabaseConfigured()) {
-        const sb = getSupabaseAdmin()!;
-        await sb.from('experiences').upsert(list);
-        return NextResponse.json({ experiences: list });
-      }
       await mutateLocalDb(session.email, 'experiences_updated', 'experiences', (db) => {
         db.experiences = list;
       });
+      revalidatePath('/', 'layout');
       return NextResponse.json({ experiences: list });
     }
 

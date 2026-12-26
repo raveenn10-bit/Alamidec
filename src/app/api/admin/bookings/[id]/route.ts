@@ -43,9 +43,9 @@ export async function PATCH(
 
     const db = await getFullDatabase();
     if (body.status === 'Confirmed') {
-      await dispatchBookingNotifications('confirmed', result.booking, db.property_settings);
+      await dispatchBookingNotifications('confirmed', result.booking, db.property_settings).catch((e) => console.error('booking email', e));
     } else if (body.status === 'Cancelled') {
-      await dispatchBookingNotifications('cancelled', result.booking, db.property_settings);
+      await dispatchBookingNotifications('cancelled', result.booking, db.property_settings).catch((e) => console.error('booking email', e));
     }
 
     return NextResponse.json({ booking: result.booking });

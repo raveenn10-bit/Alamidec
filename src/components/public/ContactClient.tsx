@@ -1,5 +1,6 @@
 'use client';
 
+import { time12 } from '@/lib/dates';
 import { BrandName, withBrand } from '@/components/public/Brand';
 import { trackConversion } from '@/components/platform/ConsentAnalytics';
 import InstagramIcon from './InstagramIcon';
@@ -94,7 +95,7 @@ export default function ContactClient({
             </p>
             <p className="flex items-center gap-3">
               <Clock className="h-4 w-4 text-champagne shrink-0" />
-              <span>Check-in: 2:00 PM · Check-out: 11:00 AM ({settings.timezone})</span>
+              <span>Check-in: {time12(settings.checkin_time)} · Check-out: {time12(settings.checkout_time)} ({settings.timezone})</span>
             </p>
             {settings.contact_email && (
               <p>

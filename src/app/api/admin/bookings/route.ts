@@ -19,7 +19,8 @@ export async function POST(req: NextRequest) {
       checkin_date: body.checkin_date,
       checkout_date: body.checkout_date,
       guests_count: Number(body.guests_count),
-      currency: body.currency === 'LKR' ? 'LKR' : 'USD',
+      currency: body.currency === 'LKR' || body.currency === 'USD' ? body.currency : undefined,
+      total_amount: body.total_amount === undefined || body.total_amount === null ? undefined : Number(body.total_amount),
       special_requests: body.special_requests || '',
       internal_notes: body.internal_notes || '',
       policy_accepted: true,
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     const db = await getFullDatabase();
     if (result.booking.status === 'Confirmed') {
-      await dispatchBookingNotifications('confirmed', result.booking, db.property_settings);
+      await dispatchBookingNotifications('confirmed', result.booking, db.property_settings).catch((e) => console.error('booking email', e));
     }
 
     return NextResponse.json({ booking: result.booking }, { status: 201 });

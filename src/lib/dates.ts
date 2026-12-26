@@ -59,10 +59,18 @@ export function generateBookingRef(): string {
   return `ALM-${year}-${rand}`;
 }
 
+/** "14:00" → "2:00 PM" */
+export function time12(t: string): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t || '');
+  if (!m) return t;
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 export function sanitizeText(input: unknown, maxLen = 1000): string {
   if (typeof input !== 'string') return '';
   return input
-    .replace(/[<>]/g, '')
+    .replace(/[<>\u0000]/g, '')
     .replace(/\r\n/g, '\n')
     .trim()
     .slice(0, maxLen);
@@ -137,9 +145,9 @@ export function calculateServerPrice(
   const breakdown: Array<{ date: string; rate: number; ruleName?: string }> = [];
 
   for (const night of stayNights) {
-    const activeRules = rules.filter(
-      (r) => r.is_active && night >= r.start_date && night <= r.end_date
-    );
+    const activeRules = rules
+      .filter((r) => r.is_active && night >= r.start_date && night <= r.end_date)
+      .sort((a, b) => diffNights(a.start_date, a.end_date) - diffNights(b.start_date, b.end_date));
     const specialRule = activeRules.find((r) => r.rule_type === 'special_date');
     const seasonalRule = activeRules.find((r) => r.rule_type === 'seasonal');
     const discountRule = activeRules.find((r) => r.rule_type === 'discount');
@@ -183,7 +191,7 @@ export function calculateServerPrice(
     Math.round(taxableBase * ((settings.service_charge_percent || 0) / 100) * 100) / 100;
   const totalAmount = Math.round((taxableBase + cleaningFee + serviceCharge) * 100) / 100;
   const advanceAmount =
-    Math.round(totalAmount * ((settings.advance_payment_percent || 50) / 100) * 100) / 100;
+    Math.round(totalAmount * ((settings.advance_payment_percent ?? 50) / 100) * 100) / 100;
 
   return {
     inquiryOnly: false,

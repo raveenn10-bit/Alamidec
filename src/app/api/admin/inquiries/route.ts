@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
 import { sanitizeText } from '@/lib/dates';
-import { getSupabaseAdmin, isSupabaseConfigured, mutateLocalDb } from '@/lib/db/store';
+import { mutateLocalDb } from '@/lib/db/store';
 import type { InquiryStatus } from '@/lib/types';
 
 export async function PATCH(req: NextRequest) {
@@ -16,18 +16,6 @@ export async function PATCH(req: NextRequest) {
       : 'New') as InquiryStatus;
     const internalNotes = sanitizeText(body.internal_notes, 1000);
     const now = new Date().toISOString();
-
-    if (isSupabaseConfigured()) {
-      const sb = getSupabaseAdmin()!;
-      const { data, error } = await sb
-        .from('inquiries')
-        .update({ status, internal_notes: internalNotes, updated_at: now })
-        .eq('id', id)
-        .select('*')
-        .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-      return NextResponse.json({ inquiry: data });
-    }
 
     const inquiry = await mutateLocalDb(session.email, 'inquiry_updated', 'inquiry', (db) => {
       const target = db.inquiries.find((i) => i.id === id);

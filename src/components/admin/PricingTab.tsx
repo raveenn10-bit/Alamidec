@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { confirmAction, send } from './platform/ui';
 import type { CurrencyCode, PricingRule, PropertySettings } from '@/lib/types';
 
 export default function PricingTab({
@@ -44,12 +45,7 @@ export default function PricingTab({
     setBusy(true);
     setMsg('');
     try {
-      const res = await fetch('/api/admin/pricing', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (res.ok) {
+      if (await send('/api/admin/pricing', 'PATCH', form)) {
         setMsg('Pricing settings saved.');
         await onRefresh();
       }
@@ -62,21 +58,17 @@ export default function PricingTab({
     e.preventDefault();
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/pricing', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: ruleName,
-          rule_type: ruleType,
-          start_date: ruleStart,
-          end_date: ruleEnd,
-          nightly_usd: ruleUsd ? Number(ruleUsd) : null,
-          nightly_lkr: ruleLkr ? Number(ruleLkr) : null,
-          discount_percent: Number(ruleDiscount) || 0,
-          min_stay_nights: Number(ruleMinStay) || 1,
-        }),
-      });
-      if (res.ok) {
+      const added = await send('/api/admin/pricing', 'POST', {
+        name: ruleName,
+        rule_type: ruleType,
+        start_date: ruleStart,
+        end_date: ruleEnd,
+        nightly_usd: ruleUsd ? Number(ruleUsd) : null,
+        nightly_lkr: ruleLkr ? Number(ruleLkr) : null,
+        discount_percent: Number(ruleDiscount) || 0,
+        min_stay_nights: Number(ruleMinStay) || 1,
+      }, 'Rule added');
+      if (added) {
         setRuleName('');
         setRuleUsd('');
         setRuleLkr('');
@@ -88,10 +80,10 @@ export default function PricingTab({
   }
 
   async function deleteRule(id: string) {
+    if (!confirmAction('Delete this pricing rule?')) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/pricing?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-      await onRefresh();
+      if (await send(`/api/admin/pricing?id=${encodeURIComponent(id)}`, 'DELETE', undefined, 'Rule deleted')) await onRefresh();
     } finally {
       setBusy(false);
     }
@@ -351,6 +343,7 @@ export default function PricingTab({
                 </div>
                 <button
                   type="button"
+                  aria-label={`Delete rule ${r.name}`}
                   onClick={() => deleteRule(r.id)}
                   className="p-1.5 text-red-600 hover:bg-red-50"
                 >

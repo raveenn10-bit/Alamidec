@@ -26,7 +26,7 @@ export default async function HomePage() {
     name: settings.brand_name,
     logo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/brand/alami-logo-v2.webp`,
     image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://alami-prd.vercel.app'}/images/villa/terrace-pool-view.webp`,
-    description: content.seo_description,
+    description: platform.brand.description || content.seo_description,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Dahmruwan Mawatha, Mihiripenna',

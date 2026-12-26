@@ -21,18 +21,8 @@ export function usePlatformDocs<K extends DocKey>(keys: K[]) {
   useEffect(() => { load(); }, [load]);
 
   const save = useCallback(async <T extends K>(key: T, data: PlatformDocs[T]) => {
-    const r = await fetch('/api/admin/platform', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key, data }),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      toast(j.error || 'Save failed', 'error');
-      return false;
-    }
+    if (!(await send('/api/admin/platform', 'PUT', { key, data }, 'Saved'))) return false;
     setDocs((d) => (d ? { ...d, [key]: data } : d));
-    toast('Saved');
     return true;
   }, []);
 
@@ -41,6 +31,52 @@ export function usePlatformDocs<K extends DocKey>(keys: K[]) {
   }, []);
 
   return { docs, error, reload: load, save, patch };
+}
+
+/* ---------- requests ---------- */
+
+/** Sends a change to the server. Shows the reason when it fails, so nothing is lost silently. */
+export async function send<T = Record<string, unknown>>(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: unknown, okMessage?: string): Promise<T | null> {
+  let error = 'No connection. Nothing was saved.';
+  try {
+    const isForm = body instanceof FormData;
+    const r = await fetch(url, { method, ...(body === undefined ? {} : isForm ? { body } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      if (okMessage) toast(okMessage);
+      return j as T;
+    }
+    error = r.status === 401 ? 'You are signed out. Sign in again; nothing was saved.' : j.error || `Not saved (error ${r.status}).`;
+  } catch { /* offline */ }
+  toast(error, 'error');
+  return null;
+}
+
+/* ---------- printing ---------- */
+
+export const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Prints a clean A4 document (booking confirmation, receipt) instead of the admin screen. */
+export function printDocument(title: string, heading: string, rows: [string, unknown][], brand: { name: string; address: string }, footer = '') {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  frame.title = title;
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument!;
+  doc.open();
+  doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+    @page{margin:20mm}body{font:14px/1.6 Georgia,serif;color:#201D19}h1{font-size:28px;letter-spacing:.12em;font-weight:400;margin:0}
+    h2{font-size:20px;font-weight:400;margin:28px 0 12px;border-top:1px solid #B99A65;padding-top:20px}table{width:100%;border-collapse:collapse}
+    td{padding:8px 0;border-bottom:1px solid #e7dfd2;vertical-align:top}td:first-child{color:#77705f;width:38%}p{color:#77705f}</style></head><body>
+    <h1>${esc(brand.name)}</h1><p style="margin:4px 0 0">${esc(brand.address)}</p><h2>${esc(heading)}</h2>
+    <table>${rows.filter(([, v]) => v !== '' && v !== null && v !== undefined).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+    ${footer ? `<p>${esc(footer)}</p>` : ''}</body></html>`);
+  doc.close();
+  setTimeout(() => {
+    frame.contentWindow!.focus();
+    frame.contentWindow!.print();
+    setTimeout(() => frame.remove(), 60_000);
+  }, 250);
 }
 
 /* ---------- toast ---------- */
@@ -54,9 +90,10 @@ export function Toaster() {
   useEffect(() => {
     function on(e: Event) {
       const d = (e as CustomEvent).detail;
+      const kind = d.kind;
       const id = Date.now() + Math.random();
       setItems((x) => [...x, { id, ...d }]);
-      setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), 3500);
+      setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), kind === 'error' ? 7000 : 3500);
     }
     window.addEventListener('alami:toast', on);
     return () => window.removeEventListener('alami:toast', on);
@@ -114,6 +151,17 @@ export function Field({ label, value, onChange, type = 'text', placeholder, hint
       {hint && <span className="block text-[11px] text-stone-500">{hint}</span>}
     </label>
   );
+}
+
+/** Text box for a list. Keeps exactly what is typed; reports only the valid items. */
+export function ListField({ label, items, onChange, separator = ',', valid = () => true, hint, rows }: { label: string; items: string[]; onChange: (v: string[]) => void; separator?: ',' | '\n'; valid?: (x: string) => boolean; hint?: string; rows?: number }) {
+  const [text, setText] = useState(() => items.join(separator === ',' ? ', ' : '\n'));
+  const parse = (v: string) => v.split(separator).map((x) => x.trim()).filter((x) => x && valid(x));
+  const key = items.join('|');
+  useEffect(() => {
+    setText((t) => (parse(t).join('|') === key ? t : items.join(separator === ',' ? ', ' : '\n')));
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Field label={label} value={text} textarea={separator === '\n'} rows={rows} hint={hint} onChange={(v) => { setText(v); onChange(parse(v)); }} />;
 }
 
 export function Select<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly T[] | { value: T; label: string }[]; onChange: (v: T) => void }) {

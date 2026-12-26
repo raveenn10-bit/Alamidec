@@ -158,6 +158,8 @@ export interface AvailabilityBlock {
   reason: string;
   source: 'Manual' | 'Airbnb' | 'Booking.com' | 'Maintenance';
   notes: string;
+  /** Mirrored from an Airbnb / Booking.com calendar; replaced on every sync. */
+  external?: boolean;
   created_at: string;
 }
 

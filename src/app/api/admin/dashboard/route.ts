@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
 import { addDays, getColomboToday } from '@/lib/dates';
-import { getFullDatabase, isSupabaseConfigured } from '@/lib/db/store';
+import { getFullDatabase } from '@/lib/db/store';
+import { storageMode } from '@/lib/db/backend';
+import { syncIfStale } from '@/lib/ical';
 
 export async function GET() {
   const session = await getAdminSession();
@@ -9,6 +11,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  await syncIfStale(30);
   const db = await getFullDatabase();
   const today = getColomboToday();
   const monthPrefix = today.slice(0, 7); // YYYY-MM
@@ -66,8 +69,9 @@ export async function GET() {
 
   return NextResponse.json({
     session,
+    storage: storageMode(),
     integrations: {
-      supabase: isSupabaseConfigured(),
+      database: storageMode() === 'postgres',
       email: Boolean(process.env.RESEND_API_KEY),
       whatsapp: Boolean(db.property_settings.whatsapp_number),
       airbnbIcal: Boolean(db.property_settings.airbnb_ical_url),

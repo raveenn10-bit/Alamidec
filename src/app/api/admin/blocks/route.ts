@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
 import { isValidIsoDate, sanitizeText } from '@/lib/dates';
-import { getSupabaseAdmin, isSupabaseConfigured, mutateLocalDb } from '@/lib/db/store';
+import { mutateLocalDb } from '@/lib/db/store';
 import type { AvailabilityBlock } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
@@ -25,19 +25,6 @@ export async function POST(req: NextRequest) {
       ? body.source
       : 'Manual';
     const notes = sanitizeText(body.notes, 500);
-
-    if (isSupabaseConfigured()) {
-      const sb = getSupabaseAdmin()!;
-      const { data, error } = await sb
-        .from('availability_blocks')
-        .insert({ start_date: startDate, end_date: endDate, reason, source, notes })
-        .select('*')
-        .single();
-      if (error || !data) {
-        return NextResponse.json({ error: error?.message || 'Failed to block dates.' }, { status: 500 });
-      }
-      return NextResponse.json({ block: data }, { status: 201 });
-    }
 
     const block = await mutateLocalDb<AvailabilityBlock>(
       session.email,
@@ -71,12 +58,6 @@ export async function DELETE(req: NextRequest) {
 
   const id = req.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Block id required.' }, { status: 400 });
-
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdmin()!;
-    await sb.from('availability_blocks').delete().eq('id', id);
-    return NextResponse.json({ ok: true });
-  }
 
   await mutateLocalDb(session.email, 'dates_unblocked', 'availability_block', (db) => {
     db.availability_blocks = db.availability_blocks.filter((b) => b.id !== id);

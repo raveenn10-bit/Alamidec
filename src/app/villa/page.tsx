@@ -1,3 +1,4 @@
+import { time12 } from '@/lib/dates';
 import { BrandName, withBrand } from '@/components/public/Brand';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -76,7 +77,7 @@ export default async function VillaPage() {
               <Clock className="h-5 w-5 text-champagne shrink-0" />
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-espresso/65">Check-in / Out</p>
-                <p className="font-editorial text-2xl text-espresso">2:00 PM / 11:00 AM</p>
+                <p className="font-editorial text-2xl text-espresso">{time12(settings.checkin_time)} / {time12(settings.checkout_time)}</p>
               </div>
             </div>
           </div>

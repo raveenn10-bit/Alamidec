@@ -1,32 +1,31 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify } from 'jose';
+import { readRecord, storageMode, updateRecord } from './db/backend';
 import type { AdminRole } from './types';
 
 const COOKIE_NAME = 'alami_admin_session';
 
-function getSessionSecret(): Uint8Array {
+let cachedSecret: Uint8Array | null = null;
+
+/** ADMIN_SESSION_SECRET when set; otherwise a random secret generated once and kept in the database. */
+async function getSessionSecret(): Promise<Uint8Array> {
   const envSecret = process.env.ADMIN_SESSION_SECRET;
-  if (envSecret && envSecret.length >= 16) {
-    return new TextEncoder().encode(envSecret);
+  if (envSecret && envSecret.length >= 16) return new TextEncoder().encode(envSecret);
+  if (cachedSecret) return cachedSecret;
+  if (storageMode() !== 'ephemeral') {
+    const fresh = () => ({ secret: crypto.randomBytes(48).toString('hex') });
+    const stored = (await readRecord<{ secret: string }>('session_secret'))?.data
+      ?? (await updateRecord<{ secret: string }, { secret: string }>('session_secret', fresh, (d) => d, (d) => ({ result: d })));
+    cachedSecret = new TextEncoder().encode(stored.secret);
+    return cachedSecret;
   }
-  // On Vercel without ADMIN_SESSION_SECRET, every serverless instance would otherwise get its own
-  // random secret, so a session created on one instance fails on the next request (login loop).
-  // Derive a per-deployment secret instead. Set ADMIN_SESSION_SECRET in Vercel for full security.
-  const dep = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL;
-  if (dep) {
-    const derived = crypto
-      .createHash('sha256')
-      .update(`alami-session:${dep}:${process.env.VERCEL_PROJECT_ID || ''}:${process.env.VERCEL_GIT_REPO_ID || ''}`)
-      .digest('hex');
-    return new TextEncoder().encode(derived);
-  }
-  // Ephemeral deterministic process secret for local/dev when env is unset
-  const globalAny = globalThis as unknown as { __alamiSecret?: string };
-  if (!globalAny.__alamiSecret) {
-    globalAny.__alamiSecret = crypto.randomBytes(32).toString('hex');
-  }
-  return new TextEncoder().encode(globalAny.__alamiSecret);
+  // No database and no secret: servers share nothing private, so derive a per-deployment value to avoid login loops.
+  const derived = crypto
+    .createHash('sha256')
+    .update(`alami-session:${process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL}:${process.env.VERCEL_PROJECT_ID || ''}:${process.env.VERCEL_GIT_REPO_ID || ''}`)
+    .digest('hex');
+  return new TextEncoder().encode(derived);
 }
 
 export function hashPassword(password: string): string {
@@ -61,12 +60,12 @@ export async function createAdminToken(payload: AdminSessionPayload): Promise<st
     .setSubject(payload.sub)
     .setIssuedAt()
     .setExpirationTime('12h')
-    .sign(getSessionSecret());
+    .sign(await getSessionSecret());
 }
 
 export async function verifyAdminToken(token: string): Promise<AdminSessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, getSessionSecret());
+    const { payload } = await jwtVerify(token, await getSessionSecret());
     if (!payload.sub || typeof payload.email !== 'string') return null;
     return {
       sub: payload.sub,

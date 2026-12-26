@@ -1,6 +1,8 @@
 import crypto from 'crypto';
-import { getSupabaseAdmin, isSupabaseConfigured } from '../db/store';
-import { getDoc, platformStorageMode, updateDoc } from './store';
+import { getFullDatabase } from '../db/store';
+import { storageMode, testStorage } from '../db/backend';
+import { syncCalendars } from '../ical';
+import { getDoc, updateDoc } from './store';
 import type { ChannelId } from './schema';
 
 export type IntegrationStatus = 'Connected' | 'Not Configured' | 'Configured (untested)' | 'Permission Required' | 'Disconnected' | 'Error';
@@ -15,20 +17,13 @@ export interface IntegrationDef {
 }
 
 export const INTEGRATIONS: IntegrationDef[] = [
-  { id: 'supabase', label: 'Supabase (current database)', env: ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'], permissions: 'Service role key (server only).', setup: 'Run supabase/migrations 001–010 in the Supabase SQL editor, then set the env vars in Vercel.', testable: true },
-  { id: 'cloudflare', label: 'Cloudflare backend (Worker)', env: ['CLOUDFLARE_BACKEND_URL', 'CLOUDFLARE_BACKEND_TOKEN'], permissions: 'Worker deployed with D1 + R2 bindings.', setup: 'Follow cloudflare/README.md, deploy the Worker, then set its URL and shared token.', testable: true },
-  { id: 'd1', label: 'Cloudflare D1 database', env: ['CLOUDFLARE_BACKEND_URL'], permissions: 'D1 binding "DB" on the Worker.', setup: 'npx wrangler d1 create alami-db, apply cloudflare/migrations.', testable: true },
-  { id: 'r2', label: 'Cloudflare R2 storage', env: ['CLOUDFLARE_BACKEND_URL'], permissions: 'R2 binding "MEDIA" on the Worker.', setup: 'npx wrangler r2 bucket create alami-media.', testable: true },
+  { id: 'database', label: 'Database (bookings, settings, photos)', env: ['DATABASE_URL'], permissions: 'Any Postgres database. Neon through Vercel Storage is free.', setup: 'Vercel → project → Storage → Create Database → Neon → Connect, then redeploy. Tables are created automatically.', testable: true },
   { id: 'gemini', label: 'Google Gemini API', env: ['GEMINI_API_KEY'], permissions: 'API key from Google AI Studio (set billing/quota limits there).', setup: 'Create a key at aistudio.google.com and add GEMINI_API_KEY in Vercel.', testable: true },
   { id: 'whatsapp', label: 'WhatsApp Cloud API', env: ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'META_APP_SECRET', 'META_VERIFY_TOKEN'], permissions: 'whatsapp_business_messaging, whatsapp_business_management.', setup: 'Meta Developer app → WhatsApp → set webhook to /api/webhooks/meta with META_VERIFY_TOKEN.', testable: true },
   { id: 'instagram', label: 'Instagram Messaging', env: ['META_PAGE_TOKEN', 'META_APP_SECRET', 'META_VERIFY_TOKEN'], permissions: 'instagram_basic, instagram_manage_messages (App Review).', setup: 'Link the Instagram professional account to the Facebook Page; subscribe webhook to /api/webhooks/meta.', testable: true },
   { id: 'messenger', label: 'Facebook Messenger', env: ['META_PAGE_TOKEN', 'META_APP_SECRET', 'META_VERIFY_TOKEN'], permissions: 'pages_messaging (App Review).', setup: 'Subscribe the Page to the app webhook (/api/webhooks/meta).', testable: true },
-  { id: 'payhere', label: 'PayHere', env: ['PAYHERE_MERCHANT_ID', 'PAYHERE_MERCHANT_SECRET'], permissions: 'Approved PayHere merchant account.', setup: 'Payment notifications must be verified server-side (md5sig). Not activated until approved.', testable: false },
-  { id: 'airbnb', label: 'Airbnb', env: [], permissions: 'iCal export URL (Settings) or an approved channel manager.', setup: 'Add the Airbnb iCal URL in Settings → Channel sync.', testable: false },
-  { id: 'bookingcom', label: 'Booking.com', env: [], permissions: 'iCal URL or connectivity partner.', setup: 'Add the Booking.com iCal URL in Settings → Channel sync.', testable: false },
-  { id: 'agoda', label: 'Agoda', env: [], permissions: 'Agoda YCS iCal or channel manager.', setup: 'Use a channel manager (Beds24/Smoobu) for Agoda sync.', testable: false },
-  { id: 'beds24', label: 'Beds24', env: ['BEDS24_API_KEY'], permissions: 'Beds24 API v2 token.', setup: 'Create an API token in Beds24 → Settings → Marketplace → API.', testable: false },
-  { id: 'smoobu', label: 'Smoobu', env: ['SMOOBU_API_KEY'], permissions: 'Smoobu API key.', setup: 'Smoobu → Settings → API keys.', testable: false },
+  { id: 'airbnb', label: 'Airbnb calendar', env: [], permissions: 'The iCal export link of the listing.', setup: 'Airbnb → Calendar → Availability → Connect calendars. Paste the link in Settings & Security, and give Airbnb the villa calendar link shown in Availability.', testable: true },
+  { id: 'bookingcom', label: 'Booking.com calendar', env: [], permissions: 'The iCal export link of the property.', setup: 'Booking.com extranet → Rates & Availability → Sync calendars. Paste the link in Settings & Security, and give Booking.com the villa calendar link shown in Availability.', testable: true },
   { id: 'ga4', label: 'Google Analytics 4', env: [], permissions: 'GA4 Measurement ID.', setup: 'Add the G-XXXX ID in Marketing & SEO → Analytics.', testable: false },
   { id: 'gsc', label: 'Google Search Console', env: [], permissions: 'Site verification token.', setup: 'Add the verification token in Marketing & SEO → Analytics.', testable: false },
   { id: 'maps', label: 'Google Maps', env: [], permissions: 'Public Maps link.', setup: 'Add the Maps link in Settings or Marketing.', testable: false },
@@ -41,57 +36,45 @@ function envSet(names: string[]): boolean {
 }
 
 export async function integrationStatuses() {
-  const [cfg, marketing] = await Promise.all([getDoc('integrations'), getDoc('marketing')]);
+  const [cfg, marketing, { property_settings: ps }] = await Promise.all([getDoc('integrations'), getDoc('marketing'), getFullDatabase()]);
   const a = marketing.analytics;
   const valueConfigured: Record<string, boolean> = {
     ga4: Boolean(a.ga4_id),
     gsc: Boolean(a.search_console_verification),
     metapixel: Boolean(a.meta_pixel_id),
-    maps: Boolean(marketing.social.google_maps),
-    airbnb: Boolean(marketing.social.airbnb),
-    bookingcom: Boolean(marketing.social.bookingcom),
-    agoda: Boolean(marketing.social.agoda),
+    maps: Boolean(marketing.social.google_maps || ps.google_maps_url),
+    airbnb: Boolean(ps.airbnb_ical_url),
+    bookingcom: Boolean(ps.bookingcom_ical_url),
   };
   return INTEGRATIONS.map((def) => {
-    const configured = def.env.length ? envSet(def.env) : Boolean(valueConfigured[def.id]);
+    const configured = def.id === 'database' ? storageMode() === 'postgres' : def.env.length ? envSet(def.env) : Boolean(valueConfigured[def.id]);
     const test = cfg.last_test[def.id];
     let status: IntegrationStatus = configured ? 'Configured (untested)' : 'Not Configured';
     if (configured && test) status = test.ok ? 'Connected' : /permission|scope|OAuth|190|10\b/i.test(test.message) ? 'Permission Required' : 'Error';
-    if (!def.testable && configured) status = 'Configured (untested)';
+    if (!def.testable && configured) status = 'Connected';
     return {
       ...def,
       configured,
       status,
-      enabled: cfg.enabled[def.id] ?? false,
       last_test: test || null,
-      missing_env: def.env.filter((n) => !process.env[n]),
+      missing_env: configured ? [] : def.env.filter((n) => !process.env[n]),
     };
   });
-}
-
-async function cfFetch(pathname: string) {
-  const base = process.env.CLOUDFLARE_BACKEND_URL;
-  if (!base) throw new Error('CLOUDFLARE_BACKEND_URL not set');
-  const res = await fetch(`${base.replace(/\/$/, '')}${pathname}`, {
-    headers: { authorization: `Bearer ${process.env.CLOUDFLARE_BACKEND_TOKEN || ''}` },
-    signal: AbortSignal.timeout(8000),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
-  return json as Record<string, unknown>;
 }
 
 export async function testIntegration(id: string): Promise<{ ok: boolean; message: string }> {
   let result: { ok: boolean; message: string };
   try {
     switch (id) {
-      case 'supabase': {
-        if (!isSupabaseConfigured()) throw new Error('Not configured');
-        const sb = getSupabaseAdmin()!;
-        const { error } = await sb.from('property_settings').select('id').limit(1);
-        if (error) throw new Error(error.message);
-        const docs = await sb.from('app_documents').select('key').limit(1);
-        result = { ok: true, message: docs.error ? `Connected, but app_documents missing (run migration 010): ${docs.error.message}` : `Connected. Platform storage: ${platformStorageMode()}` };
+      case 'database':
+        result = { ok: true, message: await testStorage() };
+        break;
+      case 'airbnb':
+      case 'bookingcom': {
+        const channel = id === 'airbnb' ? 'Airbnb' : 'Booking.com';
+        const r = (await syncCalendars())[channel];
+        if (!r) throw new Error(`No ${channel} calendar link saved in Settings & Security.`);
+        result = { ok: r.ok, message: r.message };
         break;
       }
       case 'gemini': {
@@ -125,15 +108,6 @@ export async function testIntegration(id: string): Promise<{ ok: boolean; messag
         const j = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(j?.message || `HTTP ${res.status}`);
         result = { ok: true, message: 'Resend API key accepted.' };
-        break;
-      }
-      case 'cloudflare':
-      case 'd1':
-      case 'r2': {
-        const j = await cfFetch('/health');
-        const part = id === 'cloudflare' ? true : Boolean((j as Record<string, unknown>)[id]);
-        if (!part) throw new Error(`${id.toUpperCase()} binding not reported healthy by the Worker.`);
-        result = { ok: true, message: `Worker healthy: ${JSON.stringify(j)}` };
         break;
       }
       default:

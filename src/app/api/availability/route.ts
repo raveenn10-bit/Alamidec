@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAvailabilityInDb, getFullDatabase, getUnavailableRanges } from '@/lib/db/store';
+import { syncIfStale } from '@/lib/ical';
 import { calculateServerPrice, isValidIsoDate } from '@/lib/dates';
 import type { CurrencyCode } from '@/lib/types';
 
@@ -10,6 +11,7 @@ export async function GET(req: NextRequest) {
     const checkout = searchParams.get('checkout') || '';
     const currencyParam = searchParams.get('currency');
 
+    await syncIfStale(15);
     const [db, unavailableRanges] = await Promise.all([
       getFullDatabase(),
       getUnavailableRanges(),

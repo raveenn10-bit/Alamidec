@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { Printer, Search } from 'lucide-react';
-import type { Booking, CurrencyCode, Guest, Payment } from '@/lib/types';
+import { getColomboToday } from '@/lib/dates';
+import type { Booking, CurrencyCode, Guest, Payment, PropertySettings } from '@/lib/types';
+import { printDocument, send, toast } from './platform/ui';
 
 export function GuestsTab({
   guests,
@@ -29,15 +31,8 @@ export function GuestsTab({
 
   async function saveGuestNotes() {
     if (!editingNotes) return;
-    await fetch('/api/admin/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'update_guest',
-        guest_id: editingNotes.id,
-        notes: editingNotes.notes,
-      }),
-    });
+    const ok = await send('/api/admin/settings', 'PATCH', { action: 'update_guest', guest_id: editingNotes.id, notes: editingNotes.notes }, 'Notes saved');
+    if (!ok) return;
     setEditingNotes(null);
     await onRefresh();
   }
@@ -136,19 +131,35 @@ export function GuestsTab({
   );
 }
 
+function printReceipt(p: Payment, b: Booking | undefined, s: PropertySettings) {
+  printDocument(`Receipt ${b?.booking_ref || ''}`, 'Payment receipt', [
+    ['Receipt no.', p.id.slice(0, 8).toUpperCase()],
+    ['Date', p.payment_date],
+    ['Received from', b?.guest_name],
+    ['Booking', b?.booking_ref],
+    ['Stay', b ? `${b.checkin_date} to ${b.checkout_date}` : ''],
+    ['Amount', `${p.currency} ${p.amount.toLocaleString()}`],
+    ['Method', p.payment_method],
+    ['Reference', p.payment_reference],
+    ['Balance', b?.total_amount ? `${b.currency} ${Math.max(0, Math.round((b.total_amount - b.advance_amount) * 100) / 100).toLocaleString()}` : ''],
+  ], { name: s.brand_name, address: s.address }, 'Thank you.');
+}
+
 export function PaymentsTab({
   bookings,
   payments,
+  settings,
   onRefresh,
 }: {
   bookings: Booking[];
   payments: Payment[];
+  settings: PropertySettings;
   onRefresh: () => Promise<void>;
 }) {
   const [bookingId, setBookingId] = useState(bookings[0]?.id || '');
   const [amount, setAmount] = useState('');
-  const [currency, setCurrency] = useState<CurrencyCode>('USD');
-  const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [currency, setCurrency] = useState<CurrencyCode>(bookings[0]?.currency || 'USD');
+  const [paymentDate, setPaymentDate] = useState(() => getColomboToday());
   const [method, setMethod] = useState('Bank Transfer');
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
@@ -181,7 +192,10 @@ export function PaymentsTab({
       setAmount('');
       setReference('');
       setNotes('');
+      toast('Payment recorded');
       await onRefresh();
+    } catch {
+      setError('No connection. Nothing was saved.');
     } finally {
       setBusy(false);
     }
@@ -197,7 +211,10 @@ export function PaymentsTab({
             <select
               required
               value={bookingId}
-              onChange={(e) => setBookingId(e.target.value)}
+              onChange={(e) => {
+                setBookingId(e.target.value);
+                setCurrency(bookings.find((b) => b.id === e.target.value)?.currency || 'USD');
+              }}
               className="w-full border border-stone-300 px-3 py-2 text-sm"
             >
               <option value="">Select booking...</option>
@@ -287,13 +304,6 @@ export function PaymentsTab({
       <div className="lg:col-span-8 bg-white border border-stone-200 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-espresso">Payment History &amp; Receipts</h3>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 border border-stone-300 px-3 py-1.5 text-xs hover:border-espresso"
-          >
-            <Printer className="h-3.5 w-3.5" /> Print Receipt View
-          </button>
         </div>
 
         <div className="overflow-x-auto">
@@ -305,6 +315,7 @@ export function PaymentsTab({
                 <th className="p-3">Amount</th>
                 <th className="p-3">Method</th>
                 <th className="p-3">Reference</th>
+                <th className="p-3">Receipt</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -322,12 +333,17 @@ export function PaymentsTab({
                     </td>
                     <td className="p-3">{p.payment_method}</td>
                     <td className="p-3">{p.payment_reference || '—'}</td>
+                    <td className="p-3">
+                      <button type="button" aria-label={`Print receipt for ${bk?.booking_ref || p.id}`} onClick={() => printReceipt(p, bk, settings)} className="p-1.5 border border-stone-300 hover:border-espresso">
+                        <Printer className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
               {payments.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-stone-400">
+                  <td colSpan={6} className="p-8 text-center text-stone-400">
                     No payments recorded yet.
                   </td>
                 </tr>

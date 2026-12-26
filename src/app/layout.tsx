@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import Link from 'next/link';
+import PublicOnly from '@/components/platform/PublicOnly';
 import ConsentAnalytics from '@/components/platform/ConsentAnalytics';
 import ChatWidget from '@/components/platform/ChatWidget';
 import WhatsAppButton from '@/components/platform/WhatsAppButton';
+import { BrandProvider } from '@/components/public/BrandLogo';
 import { getPublicSiteData } from '@/lib/db/store';
 import { getPublicPlatform } from '@/lib/platform/public';
 
@@ -84,6 +86,12 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+/** "#201D19" → "32 29 25"; anything else falls back, so no other text can reach the stylesheet. */
+function rgb(hex: string, fallback: string): string {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+  return m ? m.slice(1).map((x) => parseInt(x, 16)).join(' ') : fallback;
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -94,7 +102,11 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable} ${sign.variable}`}>
       <body className="min-h-screen bg-ivory text-espresso antialiased">
-        {children}
+        <style dangerouslySetInnerHTML={{ __html: `:root{--c-espresso:${rgb(platform.brand.color_primary, '32 29 25')};--c-champagne:${rgb(platform.brand.color_accent, '185 154 101')}}` }} />
+        <BrandProvider logo={platform.brand.logo_url} copyright={platform.brand.copyright}>
+          {children}
+        </BrandProvider>
+        <PublicOnly>
         {(platform.legalLinks.length > 0 || platform.social.facebook || platform.social.tiktok) && (
           <nav aria-label="Legal and social" className="bg-espresso text-sand/70 text-[11px] uppercase tracking-[0.18em] border-t border-ivory/10 print:hidden">
             <div className="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex flex-wrap gap-x-5 gap-y-2">
@@ -103,7 +115,6 @@ export default async function RootLayout({
               ))}
               {platform.social.facebook && <a href={platform.social.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-ivory">Facebook</a>}
               {platform.social.tiktok && <a href={platform.social.tiktok} target="_blank" rel="noopener noreferrer" className="hover:text-ivory">TikTok</a>}
-              {platform.brand.copyright && <span className="normal-case tracking-normal">{platform.brand.copyright}</span>}
             </div>
           </nav>
         )}
@@ -115,6 +126,7 @@ export default async function RootLayout({
         />
         <WhatsAppButton number={platform.social.whatsapp || siteSettings.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ''} />
         {platform.chat.enabled && <ChatWidget name={platform.chat.name} planner={platform.chat.planner} />}
+        </PublicOnly>
       </body>
     </html>
   );

@@ -1,20 +1,20 @@
 import { revalidatePath } from 'next/cache';
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
+import sharp from 'sharp';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
 import { sanitizeText } from '@/lib/dates';
-import { getSupabaseAdmin, isSupabaseConfigured, mutateLocalDb } from '@/lib/db/store';
+import { mutateLocalDb } from '@/lib/db/store';
+import { deleteMedia, saveMedia, storageMode } from '@/lib/db/backend';
 import type { GalleryAsset } from '@/lib/types';
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8 MB
 
 export async function POST(req: NextRequest) {
-  revalidatePath('/', 'layout');
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (session.role === 'staff') return NextResponse.json({ error: 'Your role cannot change this. Ask the owner or a manager.' }, { status: 403 });
 
   try {
     const formData = await req.formData();
@@ -38,44 +38,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Image size must be 8 MB or less.' }, { status: 400 });
     }
 
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const ext = file.type.split('/')[1].replace('jpeg', 'jpg');
-    const filename = `alami-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    let imageUrl = '';
-
-    if (isSupabaseConfigured()) {
-      const sb = getSupabaseAdmin()!;
-      const { error: upErr } = await sb.storage
-        .from('gallery')
-        .upload(filename, bytes, { contentType: file.type, upsert: false });
-      if (upErr) {
-        return NextResponse.json({ error: upErr.message }, { status: 500 });
-      }
-      const { data: pub } = sb.storage.from('gallery').getPublicUrl(filename);
-      imageUrl = pub.publicUrl;
-
-      const { data, error } = await sb
-        .from('gallery_assets')
-        .insert({
-          title,
-          caption,
-          alt_text: altText,
-          category,
-          image_url: imageUrl,
-          is_featured: isFeatured,
-          is_factual_property_photo: true,
-          sort_order: 99,
-        })
-        .select('*')
-        .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-      return NextResponse.json({ asset: data }, { status: 201 });
+    if (storageMode() === 'ephemeral') {
+      return NextResponse.json({ error: 'Photos cannot be saved until a database is connected (see Integrations).' }, { status: 503 });
     }
 
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-    fs.writeFileSync(path.join(uploadDir, filename), bytes);
-    imageUrl = `/uploads/${filename}`;
+    // Web-sized copy: fast on phones, upright, and without the camera's location data.
+    let bytes: Buffer;
+    try {
+      bytes = await sharp(Buffer.from(await file.arrayBuffer())).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    } catch {
+      return NextResponse.json({ error: 'This file is not a readable photo.' }, { status: 400 });
+    }
+    const filename = `alami-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.webp`;
+    await saveMedia(filename, 'image/webp', bytes);
+    const imageUrl = `/api/media/${filename}`;
 
     const asset = await mutateLocalDb<GalleryAsset>(
       session.email,
@@ -99,6 +75,7 @@ export async function POST(req: NextRequest) {
       }
     );
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ asset }, { status: 201 });
   } catch (err) {
     console.error('POST /api/admin/gallery error:', err);
@@ -107,9 +84,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  revalidatePath('/', 'layout');
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (session.role === 'staff') return NextResponse.json({ error: 'Your role cannot change this. Ask the owner or a manager.' }, { status: 403 });
 
   try {
     const body = await req.json();
@@ -118,14 +95,10 @@ export async function PATCH(req: NextRequest) {
         ...a,
         sort_order: i + 1,
       }));
-      if (isSupabaseConfigured()) {
-        const sb = getSupabaseAdmin()!;
-        await sb.from('gallery_assets').upsert(assets);
-        return NextResponse.json({ assets });
-      }
       await mutateLocalDb(session.email, 'gallery_updated', 'gallery_asset', (db) => {
         db.gallery_assets = assets;
       });
+      revalidatePath('/', 'layout');
       return NextResponse.json({ assets });
     }
     return NextResponse.json({ error: 'Invalid gallery payload.' }, { status: 400 });
@@ -136,21 +109,19 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  revalidatePath('/', 'layout');
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (session.role === 'staff') return NextResponse.json({ error: 'Your role cannot change this. Ask the owner or a manager.' }, { status: 403 });
 
   const id = req.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Asset id required.' }, { status: 400 });
 
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdmin()!;
-    await sb.from('gallery_assets').delete().eq('id', id);
-    return NextResponse.json({ ok: true });
-  }
-
-  await mutateLocalDb(session.email, 'gallery_deleted', 'gallery_asset', (db) => {
+  const removed = await mutateLocalDb(session.email, 'gallery_deleted', 'gallery_asset', (db) => {
+    const hit = db.gallery_assets.find((g) => g.id === id);
     db.gallery_assets = db.gallery_assets.filter((g) => g.id !== id);
+    return hit;
   });
+  if (removed?.image_url.startsWith('/api/media/')) await deleteMedia(removed.image_url.slice('/api/media/'.length));
+  revalidatePath('/', 'layout');
   return NextResponse.json({ ok: true });
 }

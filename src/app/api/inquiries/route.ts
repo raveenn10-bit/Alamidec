@@ -2,7 +2,8 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/auth';
 import { sanitizeText } from '@/lib/dates';
-import { isSupabaseConfigured, getSupabaseAdmin, mutateLocalDb } from '@/lib/db/store';
+import { getFullDatabase, mutateLocalDb } from '@/lib/db/store';
+import { dispatchInquiryNotification } from '@/lib/notifications';
 import type { Inquiry } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
@@ -35,27 +36,6 @@ export async function POST(req: NextRequest) {
 
     const now = new Date().toISOString();
 
-    if (isSupabaseConfigured()) {
-      const sb = getSupabaseAdmin()!;
-      const { data, error } = await sb
-        .from('inquiries')
-        .insert({
-          inquiry_type: inquiryType,
-          guest_name: guestName,
-          guest_email: guestEmail,
-          guest_phone: guestPhone,
-          subject,
-          message,
-          status: 'New',
-        })
-        .select('*')
-        .single();
-      if (error || !data) {
-        return NextResponse.json({ error: error?.message || 'Failed to save inquiry.' }, { status: 500 });
-      }
-      return NextResponse.json({ inquiry: data }, { status: 201 });
-    }
-
     const inquiry = await mutateLocalDb<Inquiry>('public', 'inquiry_created', 'inquiry', (db) => {
       const item: Inquiry = {
         id: crypto.randomUUID(),
@@ -74,6 +54,7 @@ export async function POST(req: NextRequest) {
       return item;
     });
 
+    await dispatchInquiryNotification(inquiry, (await getFullDatabase()).property_settings).catch((e) => console.error('inquiry email', e));
     return NextResponse.json({ inquiry }, { status: 201 });
   } catch (err) {
     console.error('POST /api/inquiries error:', err);

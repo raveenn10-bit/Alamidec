@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Download, Mail, MessageCircle, Printer } from 'lucide-react';
+import { send } from './platform/ui';
 import type {
   AuditLog,
   Booking,
@@ -23,12 +24,7 @@ export function InquiriesTab({
   async function updateInquiry(id: string, status: InquiryStatus, internal_notes: string) {
     setBusy(true);
     try {
-      await fetch('/api/admin/inquiries', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status, internal_notes }),
-      });
-      await onRefresh();
+      if (await send('/api/admin/inquiries', 'PATCH', { id, status, internal_notes }, 'Saved')) await onRefresh();
     } finally {
       setBusy(false);
     }
@@ -84,7 +80,8 @@ export function InquiriesTab({
                 </select>
               </div>
             </div>
-            <p className="text-sm text-espresso/85 bg-stone-50 p-3">{inq.message}</p>
+            <p className="text-sm text-espresso/85 bg-stone-50 p-3 whitespace-pre-line">{inq.message}</p>
+            <NoteEditor key={inq.updated_at} value={inq.internal_notes} busy={busy} onSave={(n) => updateInquiry(inq.id, inq.status, n)} />
           </div>
         );
       })}
@@ -93,6 +90,16 @@ export function InquiriesTab({
           No inquiries received yet.
         </div>
       )}
+    </div>
+  );
+}
+
+function NoteEditor({ value, busy, onSave }: { value: string; busy: boolean; onSave: (v: string) => void }) {
+  const [note, setNote] = useState(value);
+  return (
+    <div className="flex gap-2">
+      <input aria-label="Internal note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Internal note (not shown to the guest)" className="flex-1 border border-stone-300 px-3 py-2 text-xs" />
+      <button type="button" disabled={busy || note === value} onClick={() => onSave(note)} className="border border-stone-300 px-3 py-2 text-xs hover:border-espresso disabled:opacity-40">Save note</button>
     </div>
   );
 }
@@ -154,10 +161,11 @@ export function ReportsTab({
       'Advance Paid',
       'Payment Status',
     ];
+    const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
     const rows = filteredBookings.map((b) => [
       b.booking_ref,
-      `"${b.guest_name.replace(/"/g, '""')}"`,
-      b.guest_email,
+      cell(b.guest_name),
+      cell(b.guest_email),
       b.checkin_date,
       b.checkout_date,
       b.nights,
@@ -170,7 +178,7 @@ export function ReportsTab({
       b.payment_status,
     ]);
     const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -252,12 +260,14 @@ export function SettingsTab({
   settings,
   integrations,
   auditLogs,
+  staff,
   userRole,
   onRefresh,
 }: {
   settings: PropertySettings;
   integrations: Record<string, boolean>;
   auditLogs: AuditLog[];
+  staff: { id: string; full_name: string; email: string; role: string; last_login_at: string | null }[];
   userRole: string;
   onRefresh: () => Promise<void>;
 }) {
@@ -272,13 +282,10 @@ export function SettingsTab({
   async function saveSettings(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
-    const res = await fetch('/api/admin/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ settings: form }),
-    });
-    if (res.ok) {
-      setMsg('Villa settings updated.');
+    const r = await send<{ calendars?: Record<string, { ok: boolean; message: string }> }>('/api/admin/settings', 'PATCH', { settings: form });
+    if (r) {
+      const calendars = Object.entries(r.calendars || {}).map(([k, v]) => `${k}: ${v.ok ? v.message : `problem: ${v.message}`}`).join(' · ');
+      setMsg(`Villa settings updated.${calendars ? ` ${calendars}` : ''}`);
       await onRefresh();
     }
   }
@@ -286,12 +293,7 @@ export function SettingsTab({
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
-    const res = await fetch('/api/admin/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'change_password', new_password: newPassword }),
-    });
-    if (res.ok) {
+    if (await send('/api/admin/settings', 'PATCH', { action: 'change_password', new_password: newPassword })) {
       setNewPassword('');
       setMsg('Password updated securely.');
     }
@@ -300,18 +302,7 @@ export function SettingsTab({
   async function addStaff(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
-    const res = await fetch('/api/admin/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'add_staff',
-        full_name: staffName,
-        email: staffEmail,
-        role: staffRole,
-        password: staffPass,
-      }),
-    });
-    if (res.ok) {
+    if (await send('/api/admin/settings', 'PATCH', { action: 'add_staff', full_name: staffName, email: staffEmail, role: staffRole, password: staffPass })) {
       setStaffName('');
       setStaffEmail('');
       setStaffPass('');
@@ -398,11 +389,19 @@ export function SettingsTab({
             />
           </label>
           <label className="space-y-1">
+            <span>Check-in Time</span>
+            <input type="time" value={form.checkin_time} onChange={(e) => setForm({ ...form, checkin_time: e.target.value })} className="w-full border border-stone-300 px-3 py-2 text-sm" />
+          </label>
+          <label className="space-y-1">
+            <span>Check-out Time</span>
+            <input type="time" value={form.checkout_time} onChange={(e) => setForm({ ...form, checkout_time: e.target.value })} className="w-full border border-stone-300 px-3 py-2 text-sm" />
+          </label>
+          <label className="space-y-1">
             <span>Max Guests</span>
             <input
               type="number"
               min={1}
-              max={10}
+              max={4}
               value={form.max_guests}
               onChange={(e) => setForm({ ...form, max_guests: Number(e.target.value) })}
               className="w-full border border-stone-300 px-3 py-2 text-sm"
@@ -451,7 +450,7 @@ export function SettingsTab({
           <h3 className="text-sm font-semibold text-espresso">Integration Readiness</h3>
           <div className="divide-y divide-stone-100 text-xs">
             {[
-              ['Supabase PostgreSQL & Storage', integrations.supabase],
+              ['Database', integrations.database],
               ['Transactional Email (Resend)', integrations.email],
               ['WhatsApp Direct Inquiry', integrations.whatsapp],
               ['Airbnb iCal Feed', integrations.airbnbIcal],
@@ -496,6 +495,14 @@ export function SettingsTab({
       {userRole === 'owner' && (
         <form onSubmit={addStaff} className="bg-white border border-stone-200 p-6 space-y-4">
           <h3 className="text-sm font-semibold text-espresso">Add Staff / Manager Account</h3>
+          <ul className="divide-y divide-stone-100 text-xs">
+            {staff.map((u) => (
+              <li key={u.id} className="py-2 flex flex-wrap justify-between gap-2">
+                <span><strong className="text-espresso">{u.full_name}</strong> · {u.email}</span>
+                <span className="text-stone-500">{u.role} · {u.last_login_at ? `last sign-in ${u.last_login_at.slice(0, 10)}` : 'never signed in'}</span>
+              </li>
+            ))}
+          </ul>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
             <input
               type="text"
@@ -519,7 +526,7 @@ export function SettingsTab({
               className="border border-stone-300 px-3 py-2 text-sm"
             >
               <option value="staff">Staff</option>
-              <option value="manager">Manager</option><option value="developer">Developer (Harsh Apex)</option>
+              <option value="manager">Manager</option><option value="developer">Developer</option>
             </select>
             <input
               type="password"

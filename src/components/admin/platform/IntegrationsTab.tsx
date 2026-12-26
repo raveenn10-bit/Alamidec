@@ -1,14 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Badge, Btn, Card, Loading, Toggle, toast } from './ui';
+import { Badge, Btn, Card, Loading, toast } from './ui';
 
 interface Row {
   id: string;
   label: string;
   status: string;
   configured: boolean;
-  enabled: boolean;
   permissions: string;
   setup: string;
   testable: boolean;
@@ -23,7 +22,8 @@ export default function IntegrationsTab({ role }: { role: string }) {
 
   const load = useCallback(async () => {
     const r = await fetch('/api/admin/integrations', { cache: 'no-store' });
-    setData(await r.json());
+    if (r.ok) setData(await r.json());
+    else toast('Could not load the integrations.', 'error');
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -36,11 +36,11 @@ export default function IntegrationsTab({ role }: { role: string }) {
 
   return (
     <div className="space-y-4">
-      <Card title="Platform storage" subtitle="Where AI, marketing, CMS pages and checklist data are saved.">
+      <Card title="Storage" subtitle="Where bookings, settings and photos are saved.">
         <p>
-          Current mode: <b>{data.storage}</b>.{' '}
-          {data.storage === 'ephemeral' && <span className="text-red-700">Not durable on Vercel — connect Supabase (run migration 010) or the Cloudflare backend before relying on saved data.</span>}
-          {data.storage === 'supabase' && <span className="text-emerald-700">Durable (Supabase).</span>}
+          Current mode: <b>{({ postgres: 'Database', 'local-file': 'Local file', ephemeral: 'Temporary' } as Record<string, string>)[data.storage]}</b>.{' '}
+          {data.storage === 'ephemeral' && <span className="text-red-700">No database is connected, so nothing here is kept. In Vercel open this project → Storage → Create Database → Neon → Connect, then redeploy.</span>}
+          {data.storage === 'postgres' && <span className="text-emerald-700">Database connected. Everything is saved permanently.</span>}
         </p>
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -55,9 +55,6 @@ export default function IntegrationsTab({ role }: { role: string }) {
               </p>
             )}
             <div className="flex flex-wrap items-center gap-4">
-              {canEdit && (
-                <Toggle label="Enabled" checked={i.enabled} onChange={async (v) => { await post({ action: 'toggle', id: i.id, enabled: v }); load(); }} />
-              )}
               {canEdit && i.testable && (
                 <Btn kind="ghost" disabled={!i.configured || busy === i.id} onClick={async () => {
                   setBusy(i.id);

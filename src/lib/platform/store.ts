@@ -1,39 +1,8 @@
-import fs from 'fs';
-import path from 'path';
-import { getSupabaseAdmin, isSupabaseConfigured } from '../db/store';
+import { readRecord, updateRecord } from '../db/backend';
 import { defaultDocs, type DocKey, type PlatformDocs } from './schema';
 
-/**
- * Document store for platform modules.
- * - Supabase configured → table `app_documents` (migration 010).
- * - Otherwise → local JSON file (./data locally, /tmp on Vercel: NOT durable).
- * A Cloudflare D1 adapter is prepared in /cloudflare (see docs/PLATFORM.md).
- */
-const DIR = process.env.VERCEL ? path.join('/tmp', 'alami-data') : path.join(process.cwd(), 'data');
-const FILE = path.join(DIR, 'platform.json');
-
-let lock: Promise<void> = Promise.resolve();
-function withLock<T>(fn: () => Promise<T>): Promise<T> {
-  const next = lock.then(fn, fn);
-  lock = next.then(() => undefined, () => undefined);
-  return next;
-}
-
-function readFile(): Partial<PlatformDocs> {
-  try {
-    if (!fs.existsSync(FILE)) return {};
-    return JSON.parse(fs.readFileSync(FILE, 'utf-8'));
-  } catch {
-    return {};
-  }
-}
-
-function writeFile(all: Partial<PlatformDocs>) {
-  if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true });
-  const tmp = `${FILE}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(all), 'utf-8');
-  fs.renameSync(tmp, FILE);
-}
+/** Settings-style modules (AI, marketing, pages, brand…). Each is one record in the shared storage layer. */
+const recordKey = (key: DocKey) => `doc_${key}`;
 
 /** Merge stored value onto defaults so new fields added later always exist. */
 function withDefaults<K extends DocKey>(key: K, stored: unknown): PlatformDocs[K] {
@@ -52,22 +21,14 @@ function withDefaults<K extends DocKey>(key: K, stored: unknown): PlatformDocs[K
   return stored as PlatformDocs[K];
 }
 
-let supabaseUnavailable = false;
-
-export function platformStorageMode(): 'supabase' | 'local-file' | 'ephemeral' {
-  if (isSupabaseConfigured() && !supabaseUnavailable) return 'supabase';
-  return process.env.VERCEL ? 'ephemeral' : 'local-file';
-}
-
 export async function getDoc<K extends DocKey>(key: K): Promise<PlatformDocs[K]> {
-  if (isSupabaseConfigured() && !supabaseUnavailable) {
-    const sb = getSupabaseAdmin()!;
-    const { data, error } = await sb.from('app_documents').select('data').eq('key', key).maybeSingle();
-    if (!error) return withDefaults(key, data?.data);
-    supabaseUnavailable = true; // table missing → fall back, reported in Integrations
-    console.error('app_documents unavailable, using file store:', error.message);
+  try {
+    return withDefaults(key, (await readRecord(recordKey(key)))?.data);
+  } catch (err) {
+    // A database hiccup must not fail a deployment; pages refresh from the database afterwards.
+    if (process.env.NEXT_PHASE === 'phase-production-build') return withDefaults(key, null);
+    throw err;
   }
-  return withDefaults(key, readFile()[key]);
 }
 
 export async function getDocs<K extends DocKey>(keys: K[]): Promise<Pick<PlatformDocs, K>> {
@@ -77,41 +38,12 @@ export async function getDocs<K extends DocKey>(keys: K[]): Promise<Pick<Platfor
 }
 
 export async function setDoc<K extends DocKey>(key: K, value: PlatformDocs[K]): Promise<void> {
-  if (isSupabaseConfigured() && !supabaseUnavailable) {
-    const sb = getSupabaseAdmin()!;
-    const { error } = await sb
-      .from('app_documents')
-      .upsert({ key, data: value, updated_at: new Date().toISOString() });
-    if (!error) return;
-    supabaseUnavailable = true;
-    console.error('app_documents write failed, using file store:', error.message);
-  }
-  await withLock(async () => {
-    const all = readFile();
-    (all as Record<string, unknown>)[key] = value;
-    writeFile(all);
-  });
+  await updateRecord<PlatformDocs[K], void>(recordKey(key), () => value, () => value, () => ({ result: undefined }));
 }
 
-/** Read-modify-write under a process lock. */
-export async function updateDoc<K extends DocKey, T>(
-  key: K,
-  fn: (doc: PlatformDocs[K]) => T
-): Promise<T> {
-  return withLock(async () => {
-    const doc = await getDoc(key);
-    const result = fn(doc);
-    if (isSupabaseConfigured() && !supabaseUnavailable) {
-      const sb = getSupabaseAdmin()!;
-      const { error } = await sb.from('app_documents').upsert({ key, data: doc, updated_at: new Date().toISOString() });
-      if (!error) return result;
-      supabaseUnavailable = true;
-    }
-    const all = readFile();
-    (all as Record<string, unknown>)[key] = doc;
-    writeFile(all);
-    return result;
-  });
+/** Safe read-modify-write. `fn` may run again if another server saved first. */
+export async function updateDoc<K extends DocKey, T>(key: K, fn: (doc: PlatformDocs[K]) => T): Promise<T> {
+  return updateRecord<PlatformDocs[K], T>(recordKey(key), () => withDefaults(key, null), (d) => withDefaults(key, d), (doc) => ({ result: fn(doc) }));
 }
 
 export function newId(prefix = ''): string {

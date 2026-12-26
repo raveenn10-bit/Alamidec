@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Star, Trash2, Upload } from 'lucide-react';
+import { confirmAction, send } from './platform/ui';
 import type { Amenity, Experience, GalleryAsset, WebsiteContent } from '@/lib/types';
 
 export function ContentTab({
@@ -25,12 +26,7 @@ export function ContentTab({
     setBusy(true);
     setSavedMsg('');
     try {
-      const res = await fetch('/api/admin/content', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ section, ...payload }),
-      });
-      if (res.ok) {
+      if (await send('/api/admin/content', 'PATCH', { section, ...payload }, 'Saved')) {
         setSavedMsg(`Saved ${section.replace('_', ' ')} successfully.`);
         await onRefresh();
       }
@@ -118,6 +114,51 @@ export function ContentTab({
               rows={2}
               value={cms.villa_overview}
               onChange={(e) => setCms({ ...cms, villa_overview: e.target.value })}
+              className="w-full border border-stone-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span>Bedroom One</span>
+            <textarea
+              rows={2}
+              value={cms.bedroom_one_desc}
+              onChange={(e) => setCms({ ...cms, bedroom_one_desc: e.target.value })}
+              className="w-full border border-stone-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span>Bedroom Two</span>
+            <textarea
+              rows={2}
+              value={cms.bedroom_two_desc}
+              onChange={(e) => setCms({ ...cms, bedroom_two_desc: e.target.value })}
+              className="w-full border border-stone-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span>Bathrooms</span>
+            <textarea
+              rows={2}
+              value={cms.bathroom_desc}
+              onChange={(e) => setCms({ ...cms, bathroom_desc: e.target.value })}
+              className="w-full border border-stone-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span>Honeymoon Introduction</span>
+            <textarea
+              rows={2}
+              value={cms.honeymoon_intro}
+              onChange={(e) => setCms({ ...cms, honeymoon_intro: e.target.value })}
+              className="w-full border border-stone-300 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span>Location Introduction</span>
+            <textarea
+              rows={2}
+              value={cms.location_intro}
+              onChange={(e) => setCms({ ...cms, location_intro: e.target.value })}
               className="w-full border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
@@ -340,6 +381,33 @@ export function ContentTab({
   );
 }
 
+const PHOTO_CATEGORIES = ['Pool & Courtyard', 'Bathrooms', 'Living Spaces', 'Bedrooms', 'Living & Dining', 'Kitchen & Details', 'Arrival', 'Editorial Atmosphere'];
+
+/** Phone photos are often 5–12 MB; the hosting accepts about 4 MB. Resize in the browser first. */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error(`${file.name} is not a photo this browser can read. Use JPEG, PNG or WebP.`));
+      img.src = url;
+    });
+    const scale = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+    if (scale === 1 && file.size < 3_000_000) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not prepare the photo.'))), 'image/jpeg', 0.88));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export function GalleryTab({
   assets,
   onRefresh,
@@ -362,39 +430,41 @@ export function GalleryTab({
     try {
       for (const file of Array.from(files)) {
         const fd = new FormData();
-        fd.append('file', file);
+        fd.append('file', await shrinkPhoto(file), 'photo.jpg');
         fd.append('title', title || file.name.replace(/\.[^.]+$/, ''));
         fd.append('caption', caption);
-        fd.append('alt_text', title || file.name);
+        fd.append('alt_text', title || 'ALAMI Villas photograph');
         fd.append('category', category);
         const res = await fetch('/api/admin/gallery', { method: 'POST', body: fd });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setError(data.error || 'Upload failed.');
+          setError(`${file.name}: ${data.error || 'upload failed.'}`);
           break;
         }
+        setList((l) => [...l, data.asset as GalleryAsset]);
       }
       setTitle('');
       setCaption('');
       await onRefresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Upload failed.');
     } finally {
+      e.target.value = '';
       setBusy(false);
     }
   }
 
   async function saveOrder(nextList: GalleryAsset[]) {
+    const before = list;
     setList(nextList);
-    await fetch('/api/admin/gallery', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ assets: nextList }),
-    });
+    if (!(await send('/api/admin/gallery', 'PATCH', { assets: nextList }, 'Saved'))) return setList(before);
     await onRefresh();
   }
 
   async function deleteAsset(id: string) {
-    await fetch(`/api/admin/gallery?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-    setList(list.filter((a) => a.id !== id));
+    if (!confirmAction('Delete this photo from the website?')) return;
+    if (!(await send(`/api/admin/gallery?id=${encodeURIComponent(id)}`, 'DELETE', undefined, 'Photo deleted'))) return;
+    setList((l) => l.filter((a) => a.id !== id));
     await onRefresh();
   }
 
@@ -410,11 +480,7 @@ export function GalleryTab({
               onChange={(e) => setCategory(e.target.value)}
               className="w-full border border-stone-300 px-3 py-2 text-sm"
             >
-              <option value="Pool & Courtyard">Pool &amp; Courtyard</option>
-              <option value="Living & Dining">Living &amp; Dining</option>
-              <option value="Bedrooms">Bedrooms</option>
-              <option value="Kitchen & Details">Kitchen &amp; Details</option>
-              <option value="Editorial Atmosphere">Editorial Atmosphere</option>
+              {PHOTO_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>
           <label className="space-y-1">
@@ -458,7 +524,8 @@ export function GalleryTab({
           <div key={item.id} className="bg-white border border-stone-200 overflow-hidden flex flex-col">
             <div className="aspect-[4/3] bg-stone-100 relative">
               <img
-                src={item.image_url}
+                src={item.image_url.startsWith('/images/') ? item.image_url.replace('/images/', '/images/_r/640/') : item.image_url}
+                loading="lazy"
                 alt={item.alt_text}
                 className="h-full w-full object-cover"
               />
@@ -491,6 +558,17 @@ export function GalleryTab({
                   placeholder="Alt text"
                   className="w-full border border-stone-300 px-2 py-1 text-stone-600"
                 />
+                <input
+                  type="text"
+                  value={item.caption}
+                  aria-label="Caption"
+                  onChange={(e) => setList(list.map((x) => (x.id === item.id ? { ...x, caption: e.target.value } : x)))}
+                  placeholder="Caption"
+                  className="w-full border border-stone-300 px-2 py-1 text-stone-600"
+                />
+                <select aria-label="Category" value={item.category} onChange={(e) => setList(list.map((x) => (x.id === item.id ? { ...x, category: e.target.value } : x)))} className="w-full border border-stone-300 px-2 py-1 text-stone-600">
+                  {Array.from(new Set([...PHOTO_CATEGORIES, item.category])).map((c) => <option key={c}>{c}</option>)}
+                </select>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-stone-100">
                 <div className="flex items-center gap-1">
@@ -544,6 +622,7 @@ export function GalleryTab({
                   <button
                     type="button"
                     onClick={() => deleteAsset(item.id)}
+                    aria-label={`Delete ${item.title}`}
                     className="p-1 text-red-600 hover:bg-red-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

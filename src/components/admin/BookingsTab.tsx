@@ -2,7 +2,28 @@
 
 import { useMemo, useState } from 'react';
 import { Plus, Printer, Search } from 'lucide-react';
-import type { Booking, BookingSource, BookingStatus } from '@/lib/types';
+import type { Booking, BookingSource, BookingStatus, CurrencyCode, PropertySettings } from '@/lib/types';
+import { printDocument } from './platform/ui';
+
+/** Confirmation sheet for one booking. */
+function printBooking(b: Booking, s: PropertySettings) {
+  const money = (n: number) => `${b.currency} ${n.toLocaleString()}`;
+  printDocument(`${b.booking_ref} ${b.guest_name}`, b.status === 'Confirmed' ? 'Booking confirmation' : 'Booking details', [
+    ['Reference', b.booking_ref],
+    ['Status', b.status],
+    ['Guest', b.guest_name],
+    ['Email', b.guest_email],
+    ['Phone', b.guest_phone],
+    ['Check-in', `${b.checkin_date}, from ${s.checkin_time}`],
+    ['Check-out', `${b.checkout_date}, by ${s.checkout_time}`],
+    ['Nights', b.nights],
+    ['Guests', b.guests_count],
+    ['Total', b.total_amount ? money(b.total_amount) : 'To be confirmed'],
+    ['Paid', b.advance_amount ? money(b.advance_amount) : ''],
+    ['Balance', b.total_amount ? money(Math.max(0, Math.round((b.total_amount - b.advance_amount) * 100) / 100)) : ''],
+    ['Special requests', b.special_requests],
+  ], { name: s.brand_name, address: s.address }, [s.contact_phone, s.contact_email].filter(Boolean).join(' · '));
+}
 
 const STATUSES: BookingStatus[] = [
   'Pending',
@@ -16,10 +37,12 @@ const STATUSES: BookingStatus[] = [
 export default function BookingsTab({
   bookings,
   maxGuests,
+  settings,
   onRefresh,
 }: {
   bookings: Booking[];
   maxGuests: number;
+  settings: PropertySettings;
   onRefresh: () => Promise<void>;
 }) {
   const [query, setQuery] = useState('');
@@ -40,6 +63,8 @@ export default function BookingsTab({
   const [source, setSource] = useState<BookingSource>('Manual');
   const [status, setStatus] = useState<BookingStatus>('Confirmed');
   const [internalNotes, setInternalNotes] = useState('');
+  const [currency, setCurrency] = useState<CurrencyCode>(settings.default_currency);
+  const [total, setTotal] = useState('');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -73,6 +98,8 @@ export default function BookingsTab({
           guests_count: guestsCount,
           source,
           status,
+          currency,
+          total_amount: total === '' ? undefined : Number(total),
           internal_notes: internalNotes,
         }),
       });
@@ -86,7 +113,13 @@ export default function BookingsTab({
       setGuestEmail('');
       setGuestPhone('');
       setInternalNotes('');
+      setGuestCountry('');
+      setCheckin('');
+      setCheckout('');
+      setTotal('');
       await onRefresh();
+    } catch {
+      setError('No connection. Nothing was saved.');
     } finally {
       setBusy(false);
     }
@@ -108,6 +141,8 @@ export default function BookingsTab({
       }
       setEditing(null);
       await onRefresh();
+    } catch {
+      setError('No connection. Nothing was saved.');
     } finally {
       setBusy(false);
     }
@@ -259,6 +294,16 @@ export default function BookingsTab({
               </select>
             </label>
             <label className="space-y-1">
+              <span>Total price (blank = use Pricing)</span>
+              <span className="flex">
+                <select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value as CurrencyCode)} className="border border-r-0 border-stone-300 px-2 py-2 text-sm">
+                  <option>USD</option>
+                  <option>LKR</option>
+                </select>
+                <input type="number" min={0} step="0.01" value={total} onChange={(e) => setTotal(e.target.value)} className="w-full border border-stone-300 px-3 py-2 text-sm" />
+              </span>
+            </label>
+            <label className="space-y-1">
               <span>Country</span>
               <input
                 type="text"
@@ -380,14 +425,14 @@ export default function BookingsTab({
                     )}
                     <button
                       type="button"
-                      onClick={() => setEditing(b)}
+                      onClick={() => { setError(''); setEditing(b); }}
                       className="px-2 py-1 border border-stone-300 text-[11px] hover:border-espresso"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
-                      onClick={() => window.print()}
+                      onClick={() => printBooking(b, settings)}
                       title="Print confirmation"
                       className="p-1 border border-stone-300 hover:border-espresso"
                     >
@@ -411,7 +456,7 @@ export default function BookingsTab({
       {/* Edit Booking Modal */}
       {editing && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white max-w-lg w-full p-6 space-y-4 border border-stone-200 shadow-xl">
+          <div className="bg-white max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 border border-stone-200 shadow-xl">
             <h3 className="text-base font-semibold text-espresso">
               Edit Booking {editing.booking_ref}
             </h3>
@@ -466,6 +511,12 @@ export default function BookingsTab({
               </label>
             </div>
             <label className="block text-xs space-y-1">
+              <span>Guests</span>
+              <select value={editing.guests_count} onChange={(e) => setEditing({ ...editing, guests_count: Number(e.target.value) })} className="w-full border border-stone-300 px-3 py-2 text-sm">
+                {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label className="block text-xs space-y-1">
               <span>Special Requests</span>
               <textarea
                 rows={2}
@@ -483,6 +534,7 @@ export default function BookingsTab({
                 className="w-full border border-stone-300 px-3 py-2 text-sm"
               />
             </label>
+            {error && <p role="alert" className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 text-xs">{error}</p>}
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
@@ -498,6 +550,7 @@ export default function BookingsTab({
                   updateBooking(editing.id, {
                     status: editing.status,
                     total_amount: editing.total_amount,
+                    guests_count: editing.guests_count,
                     checkin_date: editing.checkin_date,
                     checkout_date: editing.checkout_date,
                     special_requests: editing.special_requests,

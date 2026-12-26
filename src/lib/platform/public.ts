@@ -18,6 +18,12 @@ export async function getPublicPlatform() {
   };
 }
 
+/** Extras approved by the owner; empty unless the module is switched on. */
+export async function getPublicExtras() {
+  const { feature_flags, upsells } = await getDocs(['feature_flags', 'upsells']);
+  return feature_flags.upsells ? upsells.filter((u) => u.confirmed && u.active && u.title.trim()) : [];
+}
+
 /** Overlay admin-managed SEO settings for a path on top of a page's default metadata. */
 export async function withSeo(path: string, base: Metadata): Promise<Metadata> {
   try {

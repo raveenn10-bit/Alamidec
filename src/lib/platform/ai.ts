@@ -1,5 +1,5 @@
 import { calculateServerPrice, diffNights, getColomboToday, isValidIsoDate, sanitizeText } from '../dates';
-import { checkAvailabilityInDb, getFullDatabase, getSupabaseAdmin, isSupabaseConfigured, logNotification, mutateLocalDb } from '../db/store';
+import { checkAvailabilityInDb, getFullDatabase, logNotification, mutateLocalDb } from '../db/store';
 import { getDoc, getDocs, newId, updateDoc } from './store';
 import { FACILITIES, NEARBY, roadEstimate } from '../nearby';
 import type { AiSettings, ChannelId, Conversation, KbEntry } from './schema';
@@ -168,14 +168,10 @@ async function runTool(name: string, args: Record<string, unknown>, conv: Conver
       message,
       status: 'New' as const,
     };
-    if (isSupabaseConfigured()) {
-      await getSupabaseAdmin()!.from('inquiries').insert(row);
-    } else {
-      await mutateLocalDb('ai-concierge', 'inquiry_created', 'inquiry', (db) => {
-        const now = new Date().toISOString();
-        db.inquiries.unshift({ id: newId('inq-'), ...row, internal_notes: `Conversation ${conv.id}`, created_at: now, updated_at: now });
-      });
-    }
+    await mutateLocalDb('ai-concierge', 'inquiry_created', 'inquiry', (db) => {
+      const now = new Date().toISOString();
+      db.inquiries.unshift({ id: newId('inq-'), ...row, internal_notes: `Conversation ${conv.id}`, created_at: now, updated_at: now });
+    });
     conv.guest_name = conv.guest_name || guestName;
     conv.guest_contact = conv.guest_contact || email;
     await logNotification({ channel: 'admin', recipient: 'host', subject: `AI booking inquiry from ${guestName}`, status: 'logged', payload: { conversation: conv.id } }).catch(() => undefined);

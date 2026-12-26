@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { Booking, Inquiry } from '@/lib/types';
 import type { Marketing, SeoPage } from '@/lib/platform/schema';
-import { Btn, Card, Empty, Field, Loading, SubTabs, Toggle, usePlatformDocs } from './ui';
+import { Btn, Card, Empty, Field, ListField, Loading, SubTabs, Toggle, usePlatformDocs } from './ui';
 
 type Sub = 'analytics' | 'social' | 'seo' | 'tracking' | 'redirects';
 
@@ -32,10 +32,9 @@ export default function MarketingSeoTab({ bookings, inquiries, role }: { booking
         <Card title="Social media & listing links" subtitle="These update the public footer, link-in-bio page and structured data automatically." actions={saveBtn}>
           <div className="grid gap-4 sm:grid-cols-2">
             {(Object.keys(m.social) as (keyof Marketing['social'])[]).map((k) => (
-              <Field key={k} label={k.replace('_', ' ')} value={m.social[k]} placeholder={k === 'whatsapp' ? '94771234567' : 'https://…'} onChange={(v) => set({ social: { ...m.social, [k]: v.trim() } })} />
+              <Field key={k} label={SOCIAL_LABELS[k]} value={m.social[k]} placeholder={k === 'whatsapp' ? '94771234567' : 'https://…'} onChange={(v) => set({ social: { ...m.social, [k]: v.trim() } })} />
             ))}
           </div>
-          <Field label="Approved Instagram / TikTok post URLs to embed (one per line)" textarea rows={3} value={m.instagram_embed_urls.join('\n')} onChange={(v) => set({ instagram_embed_urls: v.split('\n').map((x) => x.trim()).filter((x) => /^https:\/\/(www\.)?(instagram\.com|tiktok\.com)\//.test(x)) })} hint="Official embeds only — no scraping or fake feeds." />
         </Card>
       )}
 
@@ -61,7 +60,7 @@ export default function MarketingSeoTab({ bookings, inquiries, role }: { booking
           <p className="text-stone-500">Conversions sent to connected trackers: booking_inquiry, contact_form, whatsapp_click. Confirmed bookings are tracked inside Reports (server data).</p>
           <Toggle label="Allow search engines to index the website" checked={m.indexing_enabled} onChange={(v) => set({ indexing_enabled: v })} />
           <Toggle label="Output structured data (LodgingBusiness, breadcrumbs)" checked={m.structured_data_enabled} onChange={(v) => set({ structured_data_enabled: v })} />
-          <Field label="Extra robots.txt disallow paths (one per line)" textarea rows={3} value={m.robots_disallow.join('\n')} onChange={(v) => set({ robots_disallow: v.split('\n').map((x) => x.trim()).filter((x) => x.startsWith('/')) })} />
+          <ListField label="Extra robots.txt disallow paths (one per line)" separator={'\n'} rows={3} items={m.robots_disallow} valid={(x) => x.startsWith('/')} onChange={(v) => set({ robots_disallow: v })} hint="Each path starts with /" />
           <p className="text-stone-500">Sitemap: <a className="underline" href="/sitemap.xml" target="_blank">/sitemap.xml</a> · Robots: <a className="underline" href="/robots.txt" target="_blank">/robots.txt</a>. Google Vacation Rentals requires a separate partner/feed approval — not claimed here.</p>
         </Card>
       )}
@@ -81,6 +80,8 @@ export default function MarketingSeoTab({ bookings, inquiries, role }: { booking
     </div>
   );
 }
+
+const SOCIAL_LABELS: Record<keyof Marketing['social'], string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp number', airbnb: 'Airbnb', bookingcom: 'Booking.com', agoda: 'Agoda', google_maps: 'Google Maps', google_business: 'Google Business' };
 
 function SeoEditor({ page, onChange }: { page: SeoPage; onChange: (p: SeoPage) => void }) {
   const [open, setOpen] = useState(false);

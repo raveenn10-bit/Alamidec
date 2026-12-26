@@ -1,5 +1,5 @@
 import { logNotification } from './db/store';
-import type { Booking, PropertySettings } from './types';
+import type { Booking, Inquiry, PropertySettings } from './types';
 
 async function sendResendEmail(to: string, subject: string, html: string): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -59,7 +59,7 @@ export async function dispatchBookingNotifications(
         <h2 style="margin:0 0 12px;">ALAMI Villas · Mihiripenna, Galle</h2>
         <p>Dear ${booking.guest_name},</p>
         <p>Your reservation <strong>${booking.booking_ref}</strong> (${booking.checkin_date} to ${booking.checkout_date}, ${booking.nights} nights) is currently <strong>${booking.status}</strong>.</p>
-        <p>Check-in: 2:00 PM · Check-out: 11:00 AM (Asia/Colombo)</p>
+        <p>Check-in: ${settings.checkin_time} · Check-out: ${settings.checkout_time} (Asia/Colombo)</p>
       </div>`
     );
     await logNotification({
@@ -70,4 +70,16 @@ export async function dispatchBookingNotifications(
       payload: { booking_ref: booking.booking_ref, event },
     });
   }
+}
+
+/** Tells the villa about a new website message. */
+export async function dispatchInquiryNotification(inquiry: Inquiry, settings: PropertySettings) {
+  if (!settings.notify_admin_email || !settings.contact_email) return;
+  const subject = `New message from ${inquiry.guest_name}: ${inquiry.subject}`;
+  const sent = await sendResendEmail(
+    settings.contact_email,
+    subject,
+    `<p><strong>${inquiry.guest_name}</strong> (${inquiry.guest_email}${inquiry.guest_phone ? `, ${inquiry.guest_phone}` : ''}) wrote:</p><p style="white-space:pre-line">${inquiry.message}</p>`
+  );
+  await logNotification({ channel: 'email_admin', recipient: settings.contact_email, subject, status: sent ? 'sent' : 'logged_unconfigured', payload: { inquiry: inquiry.id } });
 }

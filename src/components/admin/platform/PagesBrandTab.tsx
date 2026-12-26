@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Brand, CmsPage } from '@/lib/platform/schema';
+import { defaultDocs, type Brand, type CmsPage } from '@/lib/platform/schema';
 import { Badge, Btn, Card, Field, Loading, SubTabs, confirmAction, toast, usePlatformDocs } from './ui';
 
 type Sub = 'pages' | 'brand';
@@ -20,7 +20,7 @@ export default function PagesBrandTab({ role }: { role: string }) {
     const saved = await save('pages', docs!.pages); // persist current draft first
     if (!saved) return;
     const r = await fetch('/api/admin/platform', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: a, slug: page.slug, at }) });
-    const j = await r.json();
+    const j = await r.json().catch(() => ({}));
     if (!r.ok) return toast(j.error || 'Failed', 'error');
     patch('pages', j.pages as CmsPage[]);
     toast(a === 'publish' ? 'Published to the website' : a === 'restore' ? 'Revision loaded into draft' : 'Unpublished');
@@ -77,19 +77,17 @@ export default function PagesBrandTab({ role }: { role: string }) {
       )}
 
       {sub === 'brand' && (
-        <Card title="Brand management" subtitle="Brand name, address and contact details are edited in Settings; hero texts and footer tagline in Website CMS." actions={canEdit && <Btn onClick={() => save('brand', b)}>Save brand</Btn>}>
+        <Card title="Brand management" subtitle="Brand name, address and contact details are edited in Settings; hero texts and footer tagline in Website CMS." actions={canEdit && <><Btn kind="ghost" onClick={() => setBrand(defaultDocs().brand)}>Reset to original</Btn><Btn onClick={() => save('brand', b)}>Save brand</Btn></>}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tagline" value={b.tagline} onChange={(v) => setBrand({ tagline: v })} />
             <Field label="Copyright line" value={b.copyright} placeholder="© ALAMI Villas" onChange={(v) => setBrand({ copyright: v })} />
-            <Field label="Main logo URL" value={b.logo_url} onChange={(v) => setBrand({ logo_url: v })} hint="Upload images in Gallery, then paste the URL." />
-            <Field label="Alternative logo URL" value={b.logo_alt_url} onChange={(v) => setBrand({ logo_alt_url: v })} />
+            <Field label="Main logo URL" value={b.logo_url} onChange={(v) => setBrand({ logo_url: v })} hint="Shown in the header, footer and link page. Starts with / or https://. Leave empty for the standard logo." />
             <Field label="Favicon URL (.png/.ico)" value={b.favicon_url} onChange={(v) => setBrand({ favicon_url: v })} />
             <div className="grid grid-cols-2 gap-3">
               <Field label="Primary colour" type="color" value={b.color_primary} onChange={(v) => setBrand({ color_primary: v })} />
               <Field label="Accent colour" type="color" value={b.color_accent} onChange={(v) => setBrand({ color_accent: v })} />
             </div>
           </div>
-          <Field label="Property description" textarea rows={4} value={b.description} onChange={(v) => setBrand({ description: v })} />
+          <Field label="Property description (for search engines)" textarea rows={4} value={b.description} onChange={(v) => setBrand({ description: v })} />
           <div className="flex items-center gap-4">
             {b.logo_url && /^(\/|https:\/\/)/.test(b.logo_url) && <img src={b.logo_url} alt="Logo preview" className="h-16 w-16 rounded-full object-cover border" />}
             <span className="h-8 w-8 border" style={{ background: b.color_primary }} />

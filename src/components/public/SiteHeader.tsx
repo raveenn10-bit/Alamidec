@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandLogo from './BrandLogo';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 
@@ -95,14 +95,7 @@ export default function SiteHeader({
             className="group flex flex-col items-start focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
           >
             <span className="flex items-center gap-3">
-              <Image
-                src="/images/brand/alami-logo-v2.webp"
-                alt={brandName}
-                width={56}
-                height={56}
-                priority
-                className={`rounded-full shadow-lg transition-all duration-500 ${scrolled ? 'h-11 w-11' : 'h-12 w-12 sm:h-14 sm:w-14'}`}
-              />
+              <BrandLogo size={56} alt={brandName} priority className={`rounded-full shadow-lg transition-all duration-500 ${scrolled ? 'h-11 w-11' : 'h-12 w-12 sm:h-14 sm:w-14'}`} />
               <span className="hidden text-[9px] uppercase leading-relaxed tracking-[0.42em] text-sand/90 sm:block">
                 Mihiripenna
                 <br />
@@ -162,7 +155,7 @@ export default function SiteHeader({
         >
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
-              <Image src="/images/brand/alami-logo-v2.webp" alt="ALAMI Villas" width={52} height={52} className="h-[52px] w-[52px] rounded-full" />
+              <BrandLogo size={52} alt="ALAMI Villas" className="h-[52px] w-[52px] rounded-full" />
               <span className="text-[9px] uppercase tracking-[0.4em] text-sand/80">
                 Mihiripenna · Galle
               </span>

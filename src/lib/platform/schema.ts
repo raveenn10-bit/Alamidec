@@ -403,11 +403,11 @@ export function defaultDocs(): PlatformDocs {
     brand: {
       tagline: 'Where Love Meets Paradise.',
       description: '',
-      logo_url: '/images/brand/alami-logo-v2.webp',
+      logo_url: '',
       logo_alt_url: '',
       favicon_url: '',
-      color_primary: '#3B2F2A',
-      color_accent: '#C8A97E',
+      color_primary: '#201D19',
+      color_accent: '#B99A65',
       copyright: '',
     },
     checklist: CHECKLIST_LABELS.map((label, i) => ({

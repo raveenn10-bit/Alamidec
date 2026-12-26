@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/auth';
+import { syncIfStale } from '@/lib/ical';
 import { createBookingAtomic, getFullDatabase } from '@/lib/db/store';
 import { dispatchBookingNotifications } from '@/lib/notifications';
 
@@ -14,6 +15,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
+    await syncIfStale(5);
     const result = await createBookingAtomic({
       guest_name: body.guest_name,
       guest_email: body.guest_email,
@@ -34,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
 
     const db = await getFullDatabase();
-    await dispatchBookingNotifications('created', result.booking, db.property_settings);
+    await dispatchBookingNotifications('created', result.booking, db.property_settings).catch((e) => console.error('booking email', e));
 
     return NextResponse.json({ booking: result.booking }, { status: 201 });
   } catch (err) {

@@ -44,7 +44,7 @@ import IntegrationsTab from './platform/IntegrationsTab';
 import PagesBrandTab from './platform/PagesBrandTab';
 import { ChecklistTab } from './platform/ChecklistTab';
 import { ExtrasTab, PrivacyTab } from './platform/ExtrasPrivacyTabs';
-import { Toaster } from './platform/ui';
+import { Toaster, toast } from './platform/ui';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -70,6 +70,7 @@ const TABS = [
 
 interface DashboardPayload {
   session: { sub: string; email: string; fullName: string; role: string };
+  storage: 'postgres' | 'local-file' | 'ephemeral';
   integrations: Record<string, boolean>;
   metrics: {
     totalBookings: number;
@@ -93,6 +94,7 @@ export default function AdminShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [payload, setPayload] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -101,8 +103,11 @@ export default function AdminShell() {
         router.replace('/admin/login');
         return;
       }
-      const json = await res.json();
-      setPayload(json);
+      if (!res.ok) throw new Error();
+      setPayload(await res.json());
+    } catch {
+      setFailed(true);
+      toast('Could not load the latest data. Please try Refresh Data.', 'error');
     } finally {
       setLoading(false);
     }
@@ -120,6 +125,15 @@ export default function AdminShell() {
     });
     router.replace('/admin/login');
     router.refresh();
+  }
+
+  if (!payload && !loading && failed) {
+    return (
+      <div className="min-h-screen bg-[#F4F3EF] flex flex-col items-center justify-center gap-4 text-sm text-espresso">
+        <p>The admin data could not be loaded.</p>
+        <button type="button" onClick={loadDashboard} className="bg-espresso text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider">Try again</button>
+      </div>
+    );
   }
 
   if (loading || !payload) {
@@ -195,15 +209,15 @@ export default function AdminShell() {
       {/* Mobile Sidebar Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="w-64 bg-espresso text-ivory flex flex-col justify-between p-4">
-            <div>
+          <div className="w-72 max-w-[80vw] h-[100dvh] bg-espresso text-ivory flex flex-col p-4">
+            <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center justify-between pb-4 border-b border-ivory/10">
                 <BrandLockup className="text-3xl" />
-                <button type="button" onClick={() => setSidebarOpen(false)}>
+                <button type="button" aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="p-2">
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="mt-4 space-y-1">
+              <nav className="mt-3 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pb-3">
                 {visibleTabs.map((tab) => {
                   const Icon = tab.icon;
                   return (
@@ -214,7 +228,7 @@ export default function AdminShell() {
                         setActiveTab(tab.id);
                         setSidebarOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3 py-2 text-xs rounded-sm ${
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 text-[13px] text-left rounded-sm ${
                         activeTab === tab.id
                           ? 'bg-champagne text-espresso font-semibold'
                           : 'text-sand/85'
@@ -245,6 +259,7 @@ export default function AdminShell() {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              aria-label="Open menu"
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden p-1.5 border border-stone-300"
             >
@@ -267,6 +282,11 @@ export default function AdminShell() {
           </button>
         </header>
 
+        {payload.storage === 'ephemeral' && (
+          <p role="alert" className="bg-red-700 text-white px-5 sm:px-8 py-3 text-xs leading-relaxed no-print">
+            <strong>No database is connected.</strong> Bookings, messages and changes disappear after a short time. Connect one in Vercel → Storage (see Integrations) before using this panel.
+          </p>
+        )}
         <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
           {activeTab === 'overview' && (
             <OverviewTab
@@ -279,6 +299,7 @@ export default function AdminShell() {
             <BookingsTab
               bookings={payload.data.bookings}
               maxGuests={payload.data.property_settings.max_guests}
+              settings={payload.data.property_settings}
               onRefresh={loadDashboard}
             />
           )}
@@ -307,6 +328,7 @@ export default function AdminShell() {
             <PaymentsTab
               bookings={payload.data.bookings}
               payments={payload.data.payments}
+              settings={payload.data.property_settings}
               onRefresh={loadDashboard}
             />
           )}
@@ -344,6 +366,7 @@ export default function AdminShell() {
               settings={payload.data.property_settings}
               integrations={payload.integrations}
               auditLogs={payload.data.audit_logs}
+              staff={payload.data.admin_users as unknown as { id: string; full_name: string; email: string; role: string; last_login_at: string | null }[]}
               userRole={payload.session.role}
               onRefresh={loadDashboard}
             />

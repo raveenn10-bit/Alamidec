@@ -1,8 +1,9 @@
 import { BrandLockup, withBrand } from '@/components/public/Brand';
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandLogo, { CopyrightLine } from './BrandLogo';
 import InstagramIcon from './InstagramIcon';
 import { MapPin, Clock } from 'lucide-react';
+import { time12 } from '@/lib/dates';
 import type { PropertySettings, WebsiteContent } from '@/lib/types';
 
 interface SiteFooterProps {
@@ -16,7 +17,7 @@ export default function SiteFooter({ settings, content }: SiteFooterProps) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 pb-16 border-b border-ivory/10">
           <div className="lg:col-span-5 space-y-5">
-            <Image src="/images/brand/alami-logo-v2.webp" alt={settings.brand_name} width={96} height={96} className="h-24 w-24 rounded-full" />
+            <BrandLogo size={96} alt={settings.brand_name} className="h-24 w-24 rounded-full" />
             <h2 className="font-editorial text-3xl sm:text-4xl font-normal leading-snug text-ivory">
               {withBrand(content.footer_tagline)}
             </h2>
@@ -97,7 +98,7 @@ export default function SiteFooter({ settings, content }: SiteFooterProps) {
             </p>
             <p className="text-sm text-sand/85 flex items-center gap-2.5">
               <Clock className="h-4 w-4 text-champagne shrink-0" />
-              <span>Check-in: 2:00 PM · Check-out: 11:00 AM</span>
+              <span>Check-in: {time12(settings.checkin_time)} · Check-out: {time12(settings.checkout_time)}</span>
             </p>
             {settings.contact_email && (
               <p className="text-sm text-sand/85">
@@ -122,7 +123,7 @@ export default function SiteFooter({ settings, content }: SiteFooterProps) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-ivory/10 pt-6 text-xs text-sand/65">
-          <p>© {new Date().getFullYear()} {withBrand(settings.brand_name)}. All rights reserved.</p>
+          <p><CopyrightLine fallback={<>© {new Date().getFullYear()} {withBrand(settings.brand_name)}. All rights reserved.</>} /></p>
           <div className="flex items-center gap-6">
             <Link href="/contact#policies" className="hover:text-ivory transition">
               Booking &amp; Cancellation Policy
